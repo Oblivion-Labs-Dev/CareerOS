@@ -1440,7 +1440,7 @@ def _canonical_url_key(url: str) -> str:
     _TRACKING = frozenset({
         "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
         "ref", "referer", "referrer", "gclid", "fbclid", "msclkid", "source",
-        "trk", "gh_jid", "gh_src", "lever-source", "ashby_jid",
+        "trk", "gh_src", "lever-source",
     })
     parsed = urlparse(url.strip())
     query = parse_qs(parsed.query, keep_blank_values=True)
@@ -1465,7 +1465,7 @@ def _composite_job_key(company: str, title: str, app_url: str = "") -> str:
     if clean_url:
         from urllib.parse import urlparse
         p = urlparse(clean_url)
-        url_part = f"{p.netloc}{p.path}".rstrip("/")
+        url_part = f"{p.netloc}{p.path}".rstrip("/") + (f"?{p.query}" if p.query else "")
         return f"{norm_c}::{norm_t}::{url_part}"
     return f"{norm_c}::{norm_t}"
 

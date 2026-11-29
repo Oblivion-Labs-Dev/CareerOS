@@ -15,9 +15,11 @@ from __future__ import annotations
 import time
 from datetime import datetime
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 
+from app.services.job_discover.location_filter import get_target_country
 from app.services.job_discover.sources._vendored_jobspy import (
     INDEED_API_HEADERS,
     INDEED_API_URL,
@@ -69,32 +71,46 @@ class IndeedSource(JobSourceAdapter):
         started = time.perf_counter()
         cfg = config or {}
         search_terms = cfg.get("searchTerms") or DEFAULT_SEARCH_TERMS
-        location = cfg.get("location") or "United States"
+        target_country = get_target_country()
+        if cfg.get("location"):
+            locations = [str(cfg["location"])]
+            country_code = str(cfg.get("countryCode") or ("JP" if target_country == "japan" else "US")).upper()
+        elif target_country == "japan":
+            locations = ["Tokyo", "Japan"]
+            country_code = "JP"
+        else:
+            locations = ["United States"]
+            country_code = "US"
         hours_old = int(cfg.get("hoursOld") or 168)
 
         jobs: list[NormalizedJob] = []
         seen_keys: set[str] = set()
 
-        for term in search_terms:
-            cursor: str | None = None
-            for _ in range(_MAX_PAGES_PER_TERM):
-                page, cursor = await self._fetch_page(client, term, location, hours_old, cursor)
-                if not page:
-                    break
-                for raw in page:
-                    job = raw.get("job") or {}
-                    key = str(job.get("key") or "")
-                    if not key or key in seen_keys:
-                        continue
-                    title = str(job.get("title") or "")
-                    if compiled_patterns and not matches_title(title, compiled_patterns):
-                        continue
-                    seen_keys.add(key)
-                    normalized = self._normalize(job, key, title, strip_html)
-                    if normalized:
-                        jobs.append(normalized)
-                if not cursor:
-                    break
+        for location in locations:
+            for term in search_terms:
+                cursor: str | None = None
+                for _ in range(_MAX_PAGES_PER_TERM):
+                    page, cursor = await self._fetch_page(
+                        client, term, location, hours_old, cursor, country_code=country_code
+                    )
+                    if not page:
+                        break
+                    for raw in page:
+                        job = raw.get("job") or {}
+                        key = str(job.get("key") or "")
+                        if not key or key in seen_keys:
+                            continue
+                        title = str(job.get("title") or "")
+                        if compiled_patterns and not matches_title(title, compiled_patterns):
+                            continue
+                        seen_keys.add(key)
+                        normalized = self._normalize(
+                            job, key, title, strip_html, default_country=country_code
+                        )
+                        if normalized:
+                            jobs.append(normalized)
+                    if not cursor:
+                        break
 
         await self._resolve_tracking_links(client, jobs)
 
@@ -133,6 +149,7 @@ class IndeedSource(JobSourceAdapter):
         location: str,
         hours_old: int,
         cursor: str | None,
+        country_code: str = "US",
     ) -> tuple[list[dict[str, Any]], str | None]:
         safe_term = search_term.replace('"', '\\"')
         query = INDEED_JOB_SEARCH_QUERY.format(
@@ -142,11 +159,15 @@ class IndeedSource(JobSourceAdapter):
             cursor=f'cursor: "{cursor}"' if cursor else "",
             filters=build_indeed_date_filter(hours_old),
         )
+        headers = dict(INDEED_API_HEADERS)
+        if country_code == "JP":
+            headers["indeed-co"] = "JP"
+            headers["indeed-locale"] = "en-JP"
         resp = await self.execute_request(
             client,
             INDEED_API_URL,
             method="POST",
-            headers=INDEED_API_HEADERS,
+            headers=headers,
             json_data={"query": query},
             timeout=20.0,
         )
@@ -162,7 +183,14 @@ class IndeedSource(JobSourceAdapter):
         next_cursor = (search.get("pageInfo") or {}).get("nextCursor")
         return results, next_cursor
 
-    def _normalize(self, job: dict[str, Any], key: str, title: str, strip_html: Any) -> NormalizedJob | None:
+    def _normalize(
+        self,
+        job: dict[str, Any],
+        key: str,
+        title: str,
+        strip_html: Any,
+        default_country: str = "US",
+    ) -> NormalizedJob | None:
         employer = job.get("employer") or {}
         company_name = str(employer.get("name") or "").strip()
         if not company_name:
@@ -171,6 +199,9 @@ class IndeedSource(JobSourceAdapter):
         loc = job.get("location") or {}
         formatted = loc.get("formatted") or {}
         location_str = str(formatted.get("long") or formatted.get("short") or "").strip()
+        country_code = str(loc.get("countryCode") or default_country or "US").upper()
+        if country_code == "JP" and "japan" not in location_str.lower():
+            location_str = f"{location_str}, Japan" if location_str else "Japan"
 
         attributes = [str((a or {}).get("label") or "") for a in (job.get("attributes") or [])]
         attr_blob = " ".join(attributes).lower()
@@ -185,6 +216,9 @@ class IndeedSource(JobSourceAdapter):
         # Falling back to it put 293 unapplyable jobs into the pipeline.
         direct_url = str(recruit.get("viewJobUrl") or "").strip()
         if not direct_url:
+            return None
+        direct_host = (urlparse(direct_url).netloc or "").lower()
+        if direct_host == "indeed.com" or direct_host.endswith(".indeed.com"):
             return None
         indeed_url = f"https://www.indeed.com/viewjob?jk={key}"
         apply_url = direct_url
@@ -218,7 +252,7 @@ class IndeedSource(JobSourceAdapter):
             locations=[location_str] if location_str else [],
             city=str(loc.get("city") or ""),
             state=str(loc.get("admin1Code") or ""),
-            country=str(loc.get("countryCode") or "US"),
+            country=country_code,
             remote=is_remote,
             hybrid=is_hybrid,
             remote_status="REMOTE" if is_remote else ("HYBRID" if is_hybrid else "ONSITE"),

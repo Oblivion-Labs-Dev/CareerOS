@@ -46,7 +46,17 @@
     "Celonis": "celonis",
     "Fastly": "fastly",
     "Mixpanel": "mixpanel",
-    "Zscaler": "zscaler"
+    "Zscaler": "zscaler",
+    "ASM": "asm",
+    "Appier": "appier",
+    "Alpaca": "alpaca",
+    "Binance": "binance",
+    "Omakase Robotics": "omakaserobotics",
+    "Tanium": "tanium",
+    "Ultra Tendency": "ultratendency",
+    "ZEALS": "zeals",
+    "CircleCI": "circleci",
+    "Omakase.ai": "omakaseai"
   },
   "ashby": {
     "Ramp": "ramp",
@@ -83,15 +93,36 @@
     "Simular": "simular",
     "Poolside": "poolside",
     "Zed": "zed",
-    "Vanta": "vanta"
+    "Vanta": "vanta",
+    "Tailor": "tailor",
+    "Wayve": "wayve",
+    "Snowflake": "snowflake",
+    "ClickHouse": "clickhouse",
+    "Kraken Tech": "krakentech",
+    "Mapbox": "mapbox",
+    "Citadel AI": "citadel-ai",
+    "Illumio": "illumio",
+    "MODE": "tinkermode"
   },
   "lever": {
     "Palantir": "palantir",
     "Spotify": "spotify",
     "Woven by Toyota": "woven-by-toyota",
-    "Coupa": "coupa"
+    "Coupa": "coupa",
+    "Mujin": "mujininc",
+    "Mantra": "mantra",
+    "Xsolla": "xsolla",
+    "Drivemode": "drivemode",
+    "Tektome": "tektome",
+    "Telexistence": "tx-inc"
   },
   "workable": {
-    "Hugging Face": "huggingface"
+    "Hugging Face": "huggingface",
+    "AI Robot Association": "ai-robot-association",
+    "Rapyuta Robotics": "rapyuta-robotics"
+  },
+  "smartrecruiters": {
+    "Renesas Electronics": "RenesasElectronics",
+    "ServiceNow": "ServiceNow"
   }
 }

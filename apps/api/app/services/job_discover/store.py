@@ -46,8 +46,8 @@ FreshnessOption = PostedAgoOption
 POSTED_AGO_HOURS = frozenset({12, 24, 48, 72, 168, 336, 720})
 ScrapeMode = Literal["ats", "bigtech", "apify", "all"]
 
-# Retention cap: keep jobs for 90 days (3 months).
-MAX_SCRAPE_HOURS = 2160
+# Retention cap: keep jobs for up to 180 days (supports evergreen Japan requisitions).
+MAX_SCRAPE_HOURS = 4320
 
 _scrape_lock = asyncio.Lock()
 _save_lock = asyncio.Lock()

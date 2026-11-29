@@ -21,6 +21,7 @@ from typing import Any
 
 import httpx
 
+from app.services.job_discover.location_filter import get_target_country
 from app.services.job_discover.sources._vendored_jobspy import (
     LINKEDIN_HEADERS,
     LINKEDIN_MAX_START_OFFSET,
@@ -69,8 +70,14 @@ class LinkedInSource(JobSourceAdapter):
 
         started = time.perf_counter()
         cfg = config or {}
-        search_terms = cfg.get("searchTerms") or DEFAULT_SEARCH_TERMS
-        location = cfg.get("location") or "United States"
+        target_country = get_target_country()
+        if cfg.get("searchTerms"):
+            search_terms = cfg["searchTerms"]
+        elif target_country == "japan":
+            search_terms = (*DEFAULT_SEARCH_TERMS, "AI Engineer")
+        else:
+            search_terms = DEFAULT_SEARCH_TERMS
+        location = cfg.get("location") or ("Japan" if target_country == "japan" else "United States")
         hours_old = int(cfg.get("hoursOld") or 168)
 
         jobs: list[NormalizedJob] = []

@@ -71,6 +71,15 @@ ROLE_FILTERS = {
         r"\bdata\s+engineer\b",
         r"\bsite\s+reliability\s+engineer\b",
         r"\bsre\b",
+        r"\bdevops\s+engineer\b",
+        r"\bcloud\s+engineer\b",
+        r"\bsoftware\s+developer\b",
+        r"\bfull[\s\-]?stack\s+developer\b",
+        r"\bsystems?\s+engineer\b",
+        r"\brobotics\s+(?:software\s+)?engineer\b",
+        r"\bapplied\s+ai\b",
+        r"\bmember\s+of\s+(?:the\s+)?technical\s+staff\b",
+        r"\bdatabase\s+reliability\s+engineer\b",
     ],
     "pm": [
         r"\btechnical\s+product\s+manager\b",
@@ -275,9 +284,24 @@ from app.services.job_discover.location_filter import (
 
 # ── Greenhouse Scraper ───────────────────────────────────────────────────────
 
+def _dedupe_locations(primary: str, extras: list[str]) -> list[str]:
+    out: list[str] = []
+    for raw in [primary, *extras]:
+        loc = str(raw or "").strip()
+        if loc and loc not in out:
+            out.append(loc)
+    return out
+
+
 def flatten_greenhouse(job: dict, company: str) -> dict:
     loc = job.get("location", {})
     location = loc.get("name", "") if isinstance(loc, dict) else str(loc or "")
+    office_locs: list[str] = []
+    for office in job.get("offices") or []:
+        if isinstance(office, dict):
+            for field in (office.get("location"), office.get("name")):
+                if field:
+                    office_locs.append(str(field))
     departments = job.get("departments") or []
     metadata = {m.get("name", ""): m.get("value") for m in (job.get("metadata") or [])}
     return {
@@ -285,6 +309,7 @@ def flatten_greenhouse(job: dict, company: str) -> dict:
         "company": company,
         "title": job.get("title", ""),
         "location": location,
+        "locations": _dedupe_locations(location, office_locs),
         "department": ", ".join(d.get("name", "") for d in departments),
         "url": job.get("absolute_url", ""),
         "description": strip_html(job.get("content", "")),
@@ -342,11 +367,14 @@ async def scrape_greenhouse(
 
 def flatten_lever(job: dict, company: str) -> dict:
     categories = job.get("categories", {})
+    primary = categories.get("location", "")
+    all_locs = [str(loc) for loc in (categories.get("allLocations") or []) if loc]
     return {
         "greenhouse_id": s(job.get("id", "")),
         "company": company,
         "title": job.get("text", ""),
-        "location": categories.get("location", ""),
+        "location": primary,
+        "locations": _dedupe_locations(primary, all_locs),
         "department": categories.get("department", ""),
         "url": job.get("hostedUrl", job.get("applyUrl", "")),
         "description": strip_html(job.get("descriptionPlain", job.get("description", ""))),
@@ -394,14 +422,26 @@ async def scrape_lever(
 
 # ── Ashby Scraper ────────────────────────────────────────────────────────────
 
-def flatten_ashby(job: dict, company: str) -> dict:
+def flatten_ashby(job: dict, company: str, slug: str = "") -> dict:
+    primary = job.get("location", "")
+    sec_locs: list[str] = []
+    for sec in job.get("secondaryLocations") or []:
+        if isinstance(sec, dict):
+            val = sec.get("location") or sec.get("name") or ""
+            if val:
+                sec_locs.append(str(val))
+        elif sec:
+            sec_locs.append(str(sec))
+    board_slug = slug or company
+    fallback_url = f"https://jobs.ashbyhq.com/{board_slug}/{job.get('id', '')}"
     return {
         "greenhouse_id": s(job.get("id", "")),
         "company": company,
         "title": job.get("title", ""),
-        "location": job.get("location", ""),
+        "location": primary,
+        "locations": _dedupe_locations(primary, sec_locs),
         "department": job.get("department", job.get("departmentName", "")),
-        "url": f"https://jobs.ashbyhq.com/{company}/{job.get('id', '')}",
+        "url": job.get("jobUrl") or job.get("applyUrl") or fallback_url,
         "description": strip_html(job.get("descriptionHtml", job.get("descriptionPlain", ""))),
         "updated_at": job.get("updatedAt", ""),
         "first_published": job.get("publishedAt", ""),
@@ -432,7 +472,7 @@ async def scrape_ashby(
             continue
         if not is_recent(ts, cutoff):
             continue
-        jobs.append(flatten_ashby(job, company))
+        jobs.append(flatten_ashby(job, company, slug=slug))
     return jobs
 
 
@@ -1124,12 +1164,12 @@ async def scrape_jobs(
                    If None, scrape all companies in company_config.json.
         role_keys: Filter by role category ('pm', 'swe', 'ux', etc.).
                    If None, match all roles in ROLE_FILTERS.
-        hours: Only include jobs updated within this many hours (max 2160 / 90 days / 3 months).
+        hours: Only include jobs updated within this many hours (max 4320 / 180 days).
         concurrency: Max concurrent HTTP requests.
         progress_callback: Called with (done, total) as scraping progresses.
     """
     config = load_config()
-    hours = max(1, min(int(hours), 2160))
+    hours = max(1, min(int(hours), 4320))
     compiled = compile_role_patterns(role_keys)
     cutoff = datetime.now(UTC) - timedelta(hours=hours)
     sem = asyncio.Semaphore(concurrency)
@@ -1405,6 +1445,14 @@ async def scrape_jobs(
             "hackernews/whoishiring",
             HackerNewsSource().fetch_jobs(client, compiled_patterns=compiled, cutoff=cutoff, role_keys=role_keys),
         ))
+
+        if get_target_country() == "japan":
+            from app.services.job_discover.sources.japandev import JapanDevSource
+
+            coros.append(run_with_sem(
+                "japandev/all",
+                JapanDevSource().fetch_jobs(client, compiled_patterns=compiled, cutoff=cutoff, role_keys=role_keys),
+            ))
 
         # Himalayas (live public API, 100k+ remote jobs)
         coros.append(run_with_sem(

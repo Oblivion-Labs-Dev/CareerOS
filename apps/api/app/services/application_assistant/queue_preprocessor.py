@@ -153,6 +153,27 @@ def _empty_stats() -> dict[str, Any]:
     }
 
 
+DEFAULT_SCRAPE_LOOKBACK_HOURS = 336
+JAPAN_SCRAPE_LOOKBACK_HOURS = 4320
+
+
+def _scrape_lookback_hours() -> int:
+    """Lookback window for background scrapes (env-overridable, 4320h for Japan)."""
+    raw = os.environ.get("CAREEROS_SCRAPE_HOURS", "").strip()
+    if raw:
+        try:
+            val = int(raw)
+            if val > 0:
+                return val
+        except ValueError:
+            pass
+    from app.services.job_discover.location_filter import get_target_country
+
+    if get_target_country() == "japan":
+        return JAPAN_SCRAPE_LOOKBACK_HOURS
+    return DEFAULT_SCRAPE_LOOKBACK_HOURS
+
+
 def get_stats() -> dict[str, Any]:
     with session_scope() as db:
         return {**_empty_stats(), **(get_kv(db, STATS_KV_KEY) or {})}
@@ -393,7 +414,9 @@ class QueuePreprocessor:
         try:
             from app.services.job_discover import store as jd_store
 
-            result = await jd_store.start_scrape_background(hours=336, roles="swe", mode="ats")
+            result = await jd_store.start_scrape_background(
+                hours=_scrape_lookback_hours(), roles="swe", mode="ats"
+            )
             if result.get("success"):
                 self.stats["lastScrapeStartedAt"] = now_iso()
                 logger.info("Queue preprocessor triggered a background job scrape")

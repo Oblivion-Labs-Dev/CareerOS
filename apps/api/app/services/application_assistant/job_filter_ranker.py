@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from datetime import datetime, timedelta, timezone
 from typing import Any, Iterable
@@ -22,7 +23,23 @@ from app.services.job_discover.location_filter import (
 
 DEFAULT_MIN_MATCH_SCORE = 60.0
 DEFAULT_MAX_POST_AGE_DAYS = 30  # Only apply to jobs posted within the last 30 days
+DEFAULT_MAX_POST_AGE_DAYS_JAPAN = 180
 DEFAULT_MAX_APPLICATIONS_PER_RUN = 25
+
+
+def default_max_post_age_days() -> int:
+    """Default max posting age window (env-overridable, 180d for Japan)."""
+    raw = os.environ.get("CAREEROS_MAX_POST_AGE_DAYS", "").strip()
+    if raw:
+        try:
+            val = int(raw)
+            if val > 0:
+                return val
+        except ValueError:
+            pass
+    if get_target_country() == "japan":
+        return DEFAULT_MAX_POST_AGE_DAYS_JAPAN
+    return DEFAULT_MAX_POST_AGE_DAYS
 
 # IC-level AI/ML engineering titles to treat as SWE-eligible and prioritize
 # alongside plain "software engineer" roles. Deliberately excludes anything
@@ -107,7 +124,7 @@ def normalize_location(location: str) -> str:
 # stored under one of these is unapplyable until it has been resolved to the
 # employer's own board.
 UNAPPLYABLE_LISTING_HOSTS: frozenset[str] = frozenset({
-    "www.indeed.com", "indeed.com", "in.indeed.com", "uk.indeed.com",
+    "www.indeed.com", "indeed.com", "in.indeed.com", "uk.indeed.com", "jp.indeed.com",
     "www.linkedin.com", "linkedin.com",
     "www.glassdoor.com", "glassdoor.com",
     "www.ziprecruiter.com", "ziprecruiter.com",
@@ -117,6 +134,7 @@ UNAPPLYABLE_LISTING_HOSTS: frozenset[str] = frozenset({
     "remoteok.com", "remoteok.io",
     "weworkremotely.com", "www.weworkremotely.com",
     "news.ycombinator.com",
+    "japan-dev.com", "www.japan-dev.com",
 })
 
 
@@ -645,7 +663,7 @@ def evaluate_hard_filters(
     Returns (passed, skip_reason).
     """
     opts = settings or {}
-    max_age_days = opts.get("maxPostAgeDays", DEFAULT_MAX_POST_AGE_DAYS)
+    max_age_days = opts.get("maxPostAgeDays", default_max_post_age_days())
 
     company = job.get("company") or ""
     title = job.get("title") or ""
