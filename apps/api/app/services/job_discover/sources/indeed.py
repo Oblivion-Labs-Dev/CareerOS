@@ -70,18 +70,30 @@ class IndeedSource(JobSourceAdapter):
 
         started = time.perf_counter()
         cfg = config or {}
-        search_terms = cfg.get("searchTerms") or DEFAULT_SEARCH_TERMS
         target_country = get_target_country()
+        if cfg.get("searchTerms"):
+            search_terms = cfg["searchTerms"]
+        elif target_country == "japan":
+            search_terms = (
+                *DEFAULT_SEARCH_TERMS,
+                "Software Engineer",
+                "Full Stack Engineer",
+                "AI Engineer",
+                "Platform Engineer",
+            )
+        else:
+            search_terms = DEFAULT_SEARCH_TERMS
+
         if cfg.get("location"):
             locations = [str(cfg["location"])]
             country_code = str(cfg.get("countryCode") or ("JP" if target_country == "japan" else "US")).upper()
         elif target_country == "japan":
-            locations = ["Tokyo", "Japan"]
+            locations = ["Tokyo", "Osaka", "Fukuoka", "Japan"]
             country_code = "JP"
         else:
             locations = ["United States"]
             country_code = "US"
-        hours_old = int(cfg.get("hoursOld") or 168)
+        hours_old = int(cfg.get("hoursOld") or (720 if target_country == "japan" else 168))
 
         jobs: list[NormalizedJob] = []
         seen_keys: set[str] = set()

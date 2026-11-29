@@ -56,7 +56,25 @@
     "Ultra Tendency": "ultratendency",
     "ZEALS": "zeals",
     "CircleCI": "circleci",
-    "Omakase.ai": "omakaseai"
+    "Omakase.ai": "omakaseai",
+    "PayPay": "paypay",
+    "PayPay Card": "paypaycard",
+    "PayPay Securities": "paypaysec",
+    "Joblist": "joblist",
+    "Tenstorrent": "tenstorrent",
+    "Scopely": "scopely",
+    "Box": "boxinc",
+    "AirTrunk": "airtrunk",
+    "Glance": "glance",
+    "Startale": "startale",
+    "Pure Storage": "purestorage",
+    "Fireblocks": "fireblocks",
+    "Grafana Labs": "grafanalabs",
+    "CoreWeave": "coreweave",
+    "Netskope": "netskope",
+    "Canonical": "canonical",
+    "Recorded Future": "recordedfuture",
+    "Block": "block"
   },
   "ashby": {
     "Ramp": "ramp",
@@ -102,7 +120,16 @@
     "Mapbox": "mapbox",
     "Citadel AI": "citadel-ai",
     "Illumio": "illumio",
-    "MODE": "tinkermode"
+    "MODE": "tinkermode",
+    "Beyondsoft": "beyondsoft",
+    "Airwallex": "airwallex",
+    "Skydio": "skydio",
+    "UiPath": "uipath",
+    "Back Market": "backmarket",
+    "AIAND": "aiand",
+    "Reaktor": "reaktor",
+    "Sardine": "sardine",
+    "OP Labs": "oplabs"
   },
   "lever": {
     "Palantir": "palantir",
@@ -114,7 +141,9 @@
     "Xsolla": "xsolla",
     "Drivemode": "drivemode",
     "Tektome": "tektome",
-    "Telexistence": "tx-inc"
+    "Telexistence": "tx-inc",
+    "ispace": "ispace-inc",
+    "Dexterity": "dexterity"
   },
   "workable": {
     "Hugging Face": "huggingface",

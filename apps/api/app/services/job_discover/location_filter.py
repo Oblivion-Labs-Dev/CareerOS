@@ -76,10 +76,15 @@ def is_us_location(location: str) -> bool:
 _JAPAN_PAT = re.compile(
     r"\b(?:japan|tokyo|osaka|kyoto|yokohama|fukuoka|nagoya|sapporo|"
     r"shibuya|shinjuku|roppongi|minato|chiyoda|meguro|shinagawa|"
-    r"kobe|sendai|kanagawa|saitama|chiba)\b",
+    r"kobe|sendai|kanagawa|saitama|chiba|"
+    r"aichi|hokkaido|hyogo|okinawa|tsukuba|hiroshima|shizuoka|nagano)\b",
     re.IGNORECASE,
 )
-_JAPAN_KANJI_PAT = re.compile(r"日本|東京|大阪|京都|横浜|福岡|名古屋|渋谷|新宿")
+_JAPAN_KANJI_PAT = re.compile(
+    r"日本|東京|大阪|京都|横浜|福岡|名古屋|渋谷|新宿|"
+    r"札幌|北海道|愛知|神奈川|千葉|埼玉|神戸|仙台|広島|沖縄|静岡|長野|"
+    r"港区|千代田区|品川区|目黒区|中央区"
+)
 _JAPAN_CODE_PAT = re.compile(r"(?:^|[\s,|(/-])JP(?:$|[\s,|)/-])")
 
 

@@ -19,10 +19,12 @@ from app.services.job_discover.sources.base import (
 )
 
 JAPANDEV_JOBS_URL = "https://japan-dev.com/jobs"
+JAPANDEV_SITEMAP_URL = "https://japan-dev.com/cdn/sitemaps/sitemap.xml"
 _NUXT_DATA_RE = re.compile(
     r'<script[^>]*id="__NUXT_DATA__"[^>]*>(.*?)</script>',
     re.DOTALL | re.IGNORECASE,
 )
+_LOC_TAG_RE = re.compile(r"<loc>(.*?)</loc>")
 
 
 def _resolve_nuxt_value(data: list[Any], val: Any, *, max_depth: int = 5, depth: int = 0) -> Any:
@@ -75,6 +77,28 @@ def parse_japandev_nuxt_html(html: str) -> list[dict[str, Any]]:
                     out.append(resolved)
             return out
     return []
+
+
+def parse_japandev_detail_nuxt_html(html: str) -> dict[str, Any] | None:
+    """Extract the single job dict (including ``application_url``) from a detail page."""
+    if not html:
+        return None
+    match = _NUXT_DATA_RE.search(html)
+    if not match:
+        return None
+    try:
+        data = json.loads(match.group(1))
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(data, list):
+        return None
+
+    for item in data:
+        if isinstance(item, dict) and "application_url" in item and "title" in item:
+            resolved = _resolve_nuxt_value(data, item)
+            if isinstance(resolved, dict) and resolved.get("title"):
+                return resolved
+    return None
 
 
 def _normalize_japandev_location(raw_location: Any) -> str:
@@ -152,97 +176,34 @@ class JapanDevSource(JobSourceAdapter):
             return []
 
         hits = parse_japandev_nuxt_html(resp.text)
+        seen_slugs = {
+            str(h.get("slug") or "").strip()
+            for h in hits
+            if isinstance(h, dict) and h.get("slug")
+        }
+
+        if cfg.get("crawlSitemap", True):
+            max_sitemap = int(cfg.get("maxSitemapPages") or 240)
+            sitemap_hits = await self._fetch_sitemap_details(
+                client, headers=headers, seen_slugs=seen_slugs, max_pages=max_sitemap
+            )
+            hits.extend(sitemap_hits)
+
         candidates: list[NormalizedJob] = []
         seen_keys: set[str] = set()
 
         for item in hits:
-            title = str(item.get("title") or "").strip()
-            if not title:
-                continue
-            if compiled_patterns and not matches_title(title, compiled_patterns):
-                continue
-
-            ts = str(item.get("updated_at") or item.get("published_at") or item.get("created_at") or "").strip()
-            if cutoff and not is_recent(ts, cutoff):
-                continue
-
-            company_obj = item.get("company") if isinstance(item.get("company"), dict) else {}
-            company_name = str(
-                item.get("company_name") or company_obj.get("name") or company_obj.get("slug") or ""
-            ).strip()
-            if not company_name:
-                continue
-
-            slug = str(item.get("slug") or item.get("id") or "").strip()
-            comp_slug = str(company_obj.get("slug") or company_name.lower().replace(" ", "-")).strip()
-            dedup_key = slug or f"{comp_slug}:{title.lower()}"
-            if dedup_key in seen_keys:
-                continue
-            seen_keys.add(dedup_key)
-
-            raw_apply = str(item.get("application_url") or "").strip()
-            if raw_apply.lower() == "none":
-                raw_apply = ""
-            listing_url = (
-                f"https://japan-dev.com/jobs/{comp_slug}/{slug}"
-                if comp_slug and slug
-                else JAPANDEV_JOBS_URL
+            normalized = self._hit_to_normalized_job(
+                item,
+                seen_keys=seen_keys,
+                compiled_patterns=compiled_patterns,
+                cutoff=cutoff,
+                matches_title=matches_title,
+                is_recent=is_recent,
+                strip_html=strip_html,
             )
-            direct_url = raw_apply if _is_direct_employer_url(raw_apply) else ""
-
-            location_str = _normalize_japandev_location(item.get("location"))
-            is_remote, is_hybrid, remote_status = _remote_status_from_level(
-                item.get("remote_level"), location_str
-            )
-
-            desc_parts = []
-            for field_name in ("intro", "details", "requirements"):
-                raw_part = item.get(field_name)
-                if raw_part:
-                    cleaned = strip_html(str(raw_part))
-                    if cleaned:
-                        desc_parts.append(cleaned)
-            description = "\n\n".join(desc_parts)
-
-            pub_ts = str(item.get("published_at") or item.get("created_at") or ts or "")
-            upd_ts = str(item.get("updated_at") or pub_ts)
-
-            candidates.append(
-                NormalizedJob(
-                    id=f"japandev:{slug or comp_slug}",
-                    external_id=str(item.get("id") or slug),
-                    company=comp_slug,
-                    company_name=company_name,
-                    title=title,
-                    location=location_str,
-                    locations=[location_str],
-                    country="JP",
-                    remote=is_remote,
-                    hybrid=is_hybrid,
-                    remote_status=remote_status,
-                    employment_type=str(item.get("employment_type") or "Full-time"),
-                    seniority=str(item.get("seniority_level") or "MID").upper(),
-                    source_url=listing_url,
-                    apply_url=direct_url,
-                    canonical_url=direct_url or listing_url,
-                    description=description,
-                    updated_at=upd_ts or datetime.now(UTC).isoformat(),
-                    first_published=pub_ts,
-                    source="japandev",
-                    source_type="public_html",
-                    source_priority=self.priority,
-                    source_quality=self.priority,
-                    extraction_method="japandev_nuxt",
-                    sponsorship_mention=bool(item.get("sponsors_visas")),
-                    provenance_sources=["japandev"],
-                    source_metadata={
-                        "japaneseLevel": str(item.get("japanese_level") or ""),
-                        "sponsorsVisas": bool(item.get("sponsors_visas")),
-                        "directApplyUrl": direct_url,
-                        "listingUrl": listing_url,
-                    },
-                )
-            )
+            if normalized is not None:
+                candidates.append(normalized)
 
         await self._resolve_redirect_links(client, candidates)
         await self._resolve_missing_ats_urls(candidates)
@@ -251,6 +212,145 @@ class JapanDevSource(JobSourceAdapter):
         duration = (time.perf_counter() - started) * 1000
         self.record_success(len(applyable), duration)
         return applyable
+
+    async def _fetch_sitemap_details(
+        self,
+        client: httpx.AsyncClient,
+        *,
+        headers: dict[str, str],
+        seen_slugs: set[str],
+        max_pages: int,
+    ) -> list[dict[str, Any]]:
+        if max_pages <= 0:
+            return []
+        sm_resp = await self.execute_request(
+            client, JAPANDEV_SITEMAP_URL, headers=headers, timeout=15.0
+        )
+        if not sm_resp or sm_resp.status_code != 200:
+            return []
+
+        detail_urls: list[str] = []
+        for url in _LOC_TAG_RE.findall(sm_resp.text):
+            if "/jobs/" not in url:
+                continue
+            slug = url.rstrip("/").rsplit("/", 1)[-1]
+            if not slug or slug in seen_slugs:
+                continue
+            detail_urls.append(url)
+            if len(detail_urls) >= max_pages:
+                break
+
+        if not detail_urls:
+            return []
+
+        sem = asyncio.Semaphore(12)
+
+        async def _fetch_one(url: str) -> dict[str, Any] | None:
+            async with sem:
+                resp = await self.execute_request(client, url, headers=headers, timeout=10.0)
+                if not resp or resp.status_code != 200:
+                    return None
+                return parse_japandev_detail_nuxt_html(resp.text)
+
+        results = await asyncio.gather(*(_fetch_one(u) for u in detail_urls), return_exceptions=True)
+        return [item for item in results if isinstance(item, dict)]
+
+    def _hit_to_normalized_job(
+        self,
+        item: dict[str, Any],
+        *,
+        seen_keys: set[str],
+        compiled_patterns: list[Any] | None,
+        cutoff: datetime | None,
+        matches_title: Any,
+        is_recent: Any,
+        strip_html: Any,
+    ) -> NormalizedJob | None:
+        title = str(item.get("title") or "").strip()
+        if not title:
+            return None
+        if compiled_patterns and not matches_title(title, compiled_patterns):
+            return None
+
+        ts = str(item.get("updated_at") or item.get("published_at") or item.get("created_at") or "").strip()
+        if cutoff and not is_recent(ts, cutoff):
+            return None
+
+        company_obj = item.get("company") if isinstance(item.get("company"), dict) else {}
+        company_name = str(
+            item.get("company_name") or company_obj.get("name") or company_obj.get("slug") or ""
+        ).strip()
+        if not company_name:
+            return None
+
+        slug = str(item.get("slug") or item.get("id") or "").strip()
+        comp_slug = str(company_obj.get("slug") or company_name.lower().replace(" ", "-")).strip()
+        dedup_key = slug or f"{comp_slug}:{title.lower()}"
+        if dedup_key in seen_keys:
+            return None
+        seen_keys.add(dedup_key)
+
+        raw_apply = str(item.get("application_url") or "").strip()
+        if raw_apply.lower() == "none":
+            raw_apply = ""
+        listing_url = (
+            f"https://japan-dev.com/jobs/{comp_slug}/{slug}"
+            if comp_slug and slug
+            else JAPANDEV_JOBS_URL
+        )
+        direct_url = raw_apply if _is_direct_employer_url(raw_apply) else ""
+
+        location_str = _normalize_japandev_location(item.get("location"))
+        is_remote, is_hybrid, remote_status = _remote_status_from_level(
+            item.get("remote_level"), location_str
+        )
+
+        desc_parts = []
+        for field_name in ("intro", "details", "requirements"):
+            raw_part = item.get(field_name)
+            if raw_part:
+                cleaned = strip_html(str(raw_part))
+                if cleaned:
+                    desc_parts.append(cleaned)
+        description = "\n\n".join(desc_parts)
+
+        pub_ts = str(item.get("published_at") or item.get("created_at") or ts or "")
+        upd_ts = str(item.get("updated_at") or pub_ts)
+
+        return NormalizedJob(
+            id=f"japandev:{slug or comp_slug}",
+            external_id=str(item.get("id") or slug),
+            company=comp_slug,
+            company_name=company_name,
+            title=title,
+            location=location_str,
+            locations=[location_str],
+            country="JP",
+            remote=is_remote,
+            hybrid=is_hybrid,
+            remote_status=remote_status,
+            employment_type=str(item.get("employment_type") or "Full-time"),
+            seniority=str(item.get("seniority_level") or "MID").upper(),
+            source_url=listing_url,
+            apply_url=direct_url,
+            canonical_url=direct_url or listing_url,
+            description=description,
+            updated_at=upd_ts or datetime.now(UTC).isoformat(),
+            first_published=pub_ts,
+            source="japandev",
+            source_type="public_html",
+            source_priority=self.priority,
+            source_quality=self.priority,
+            extraction_method="japandev_nuxt",
+            sponsorship_mention=bool(item.get("sponsors_visas")),
+            provenance_sources=["japandev"],
+            source_metadata={
+                "japaneseLevel": str(item.get("japanese_level") or ""),
+                "sponsorsVisas": bool(item.get("sponsors_visas")),
+                "directApplyUrl": direct_url,
+                "listingUrl": listing_url,
+            },
+        )
 
     @staticmethod
     async def _resolve_redirect_links(

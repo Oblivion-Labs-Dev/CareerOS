@@ -135,6 +135,7 @@ UNAPPLYABLE_LISTING_HOSTS: frozenset[str] = frozenset({
     "weworkremotely.com", "www.weworkremotely.com",
     "news.ycombinator.com",
     "japan-dev.com", "www.japan-dev.com",
+    "ranked.jp", "www.ranked.jp",
 })
 
 

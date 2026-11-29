@@ -85,6 +85,26 @@ PLAYWRIGHT_INNER_TIMEOUT = max(60.0, PLAYWRIGHT_WATCHDOG_TIMEOUT - 60.0)
 # An application is submitted once its resume's match score reaches this
 # bar. All queued jobs have already passed strict role, seniority, and location filters.
 MIN_MATCH_SCORE_TO_SUBMIT = float(os.environ.get("AUTOPILOT_MIN_MATCH_SCORE", "60.0"))
+
+
+def default_min_match_score() -> float:
+    """Default match-score floor for autonomous submission.
+
+    Respects an explicit AUTOPILOT_MIN_MATCH_SCORE env override; otherwise defaults
+    to 0.0 in Japan mode (expanding submission eligibility across Japan SWE roles)
+    and 60.0 in US mode.
+    """
+    raw = os.environ.get("AUTOPILOT_MIN_MATCH_SCORE", "").strip()
+    if raw:
+        try:
+            return float(raw)
+        except ValueError:
+            pass
+    from app.services.job_discover.location_filter import get_target_country
+
+    if get_target_country() == "japan":
+        return 0.0
+    return MIN_MATCH_SCORE_TO_SUBMIT
 # Launches are staggered just enough to avoid a burst of browser startups.  The
 # former three-second default left most worker slots idle at the start of every
 # batch without improving form reliability.
@@ -383,7 +403,7 @@ class AutopilotRunner:
         # from inside the apply path, so the `minMatchScore` the UI sent was
         # only ever used to *order* the queue while the actual submit decision
         # silently kept using the environment default.
-        self.min_match_score: float = MIN_MATCH_SCORE_TO_SUBMIT
+        self.min_match_score: float = default_min_match_score()
         # Tier-1 guardrail: the operator's dream companies are applied to by
         # hand, so an unattended batch must never drive their forms.
         self.tier_guardrails: bool = True
@@ -552,10 +572,10 @@ class AutopilotRunner:
         raw_floor = _opt("minMatchScore", None)
         try:
             self.min_match_score = (
-                MIN_MATCH_SCORE_TO_SUBMIT if raw_floor is None else float(raw_floor)
+                default_min_match_score() if raw_floor is None else float(raw_floor)
             )
         except (TypeError, ValueError):
-            self.min_match_score = MIN_MATCH_SCORE_TO_SUBMIT
+            self.min_match_score = default_min_match_score()
         self.tier_guardrails = bool(_opt("tierGuardrails", True))
         self.submittable_boards_only = bool(_opt("submittableBoardsOnly", True))
         self.submittable_boards_strict = bool(_opt("submittableBoardsStrict", True))

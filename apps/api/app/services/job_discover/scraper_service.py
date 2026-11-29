@@ -281,6 +281,45 @@ from app.services.job_discover.location_filter import (
     is_us_location,
 )
 
+# Strictly Japan-headquartered boards that often omit "Japan" on bare "Remote" or "Hybrid" labels.
+_JAPAN_ONLY_BOARD_SLUGS: frozenset[str] = frozenset({
+    "paypay",
+    "paypaycard",
+    "paypaysec",
+    "zeals",
+    "omakaseai",
+    "tailor",
+    "mantra",
+    "mujininc",
+    "woven-by-toyota",
+    "ispace-inc",
+    "aiand",
+    "tektome",
+    "drivemode",
+    "tinkermode",
+    "startale",
+})
+_BARE_WORKPLACE_RE = re.compile(
+    r"^(?:remote|hybrid|on[- ]?site|onsite|flexible|wfa|in[- ]office)(?:[\s/,-]+(?:remote|hybrid|on[- ]?site|onsite|flexible|wfa))*$",
+    re.IGNORECASE,
+)
+
+
+def _normalize_japan_board_location(location: str, slug: str = "") -> str:
+    """Attach ', Japan' for bare Remote/Hybrid/empty locations on Japan-native boards."""
+    loc = str(location or "").strip()
+    if get_target_country() != "japan":
+        return loc
+    if not slug or slug.strip().lower() not in _JAPAN_ONLY_BOARD_SLUGS:
+        return loc
+    if is_japan_location(loc):
+        return loc
+    if not loc:
+        return "Japan"
+    if _BARE_WORKPLACE_RE.match(loc):
+        return f"{loc}, Japan"
+    return loc
+
 
 # ── Greenhouse Scraper ───────────────────────────────────────────────────────
 
@@ -293,9 +332,10 @@ def _dedupe_locations(primary: str, extras: list[str]) -> list[str]:
     return out
 
 
-def flatten_greenhouse(job: dict, company: str) -> dict:
+def flatten_greenhouse(job: dict, company: str, slug: str = "") -> dict:
     loc = job.get("location", {})
-    location = loc.get("name", "") if isinstance(loc, dict) else str(loc or "")
+    raw_location = loc.get("name", "") if isinstance(loc, dict) else str(loc or "")
+    location = _normalize_japan_board_location(raw_location, slug)
     office_locs: list[str] = []
     for office in job.get("offices") or []:
         if isinstance(office, dict):
@@ -325,6 +365,7 @@ def _parse_greenhouse_board(
     company: str,
     compiled: list[re.Pattern],
     cutoff: datetime,
+    slug: str = "",
 ) -> list[dict]:
     """Pure-CPU half of a board scrape, safe to run off the event loop."""
     data = json.loads(payload)
@@ -336,7 +377,7 @@ def _parse_greenhouse_board(
             continue
         if not is_recent(ts, cutoff):
             continue
-        jobs.append(flatten_greenhouse(job, company))
+        jobs.append(flatten_greenhouse(job, company, slug=slug))
     return jobs
 
 
@@ -359,15 +400,15 @@ async def scrape_greenhouse(
     # starved every API request — /health included — for as long as
     # discovery ran, and the UI sat on "Loading applications…".
     return await asyncio.to_thread(
-        _parse_greenhouse_board, resp.content, company, compiled, cutoff
+        _parse_greenhouse_board, resp.content, company, compiled, cutoff, slug
     )
 
 
 # ── Lever Scraper ────────────────────────────────────────────────────────────
 
-def flatten_lever(job: dict, company: str) -> dict:
+def flatten_lever(job: dict, company: str, slug: str = "") -> dict:
     categories = job.get("categories", {})
-    primary = categories.get("location", "")
+    primary = _normalize_japan_board_location(categories.get("location", ""), slug)
     all_locs = [str(loc) for loc in (categories.get("allLocations") or []) if loc]
     return {
         "greenhouse_id": s(job.get("id", "")),
@@ -416,14 +457,14 @@ async def scrape_lever(
             continue
         if not is_recent(ts, cutoff):
             continue
-        jobs.append(flatten_lever(job, company))
+        jobs.append(flatten_lever(job, company, slug=slug))
     return jobs
 
 
 # ── Ashby Scraper ────────────────────────────────────────────────────────────
 
 def flatten_ashby(job: dict, company: str, slug: str = "") -> dict:
-    primary = job.get("location", "")
+    primary = _normalize_japan_board_location(job.get("location", ""), slug)
     sec_locs: list[str] = []
     for sec in job.get("secondaryLocations") or []:
         if isinstance(sec, dict):
@@ -1448,10 +1489,15 @@ async def scrape_jobs(
 
         if get_target_country() == "japan":
             from app.services.job_discover.sources.japandev import JapanDevSource
+            from app.services.job_discover.sources.rankedjp import RankedJpSource
 
             coros.append(run_with_sem(
                 "japandev/all",
                 JapanDevSource().fetch_jobs(client, compiled_patterns=compiled, cutoff=cutoff, role_keys=role_keys),
+            ))
+            coros.append(run_with_sem(
+                "rankedjp/all",
+                RankedJpSource().fetch_jobs(client, compiled_patterns=compiled, cutoff=cutoff, role_keys=role_keys),
             ))
 
         # Himalayas (live public API, 100k+ remote jobs)

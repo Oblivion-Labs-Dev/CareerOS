@@ -282,7 +282,13 @@ def test_japandev_nuxt_parsing_and_resolution(monkeypatch: pytest.MonkeyPatch) -
         ),
     )
 
-    jobs = asyncio.run(JapanDevSource().fetch_jobs(client=None, compiled_patterns=compile_role_patterns(["swe"])))
+    jobs = asyncio.run(
+        JapanDevSource().fetch_jobs(
+            client=None,
+            config={"crawlSitemap": False},
+            compiled_patterns=compile_role_patterns(["swe"]),
+        )
+    )
     assert len(jobs) == 2
     by_comp = {j.company_name: j for j in jobs}
     assert by_comp["MODE"].apply_url == "https://jobs.ashbyhq.com/tinkermode/abc-123"
@@ -337,6 +343,7 @@ def test_age_window_and_role_filters_and_seed_integrity(monkeypatch: pytest.Monk
     assert JobDiscoverScrapePayload(hours=4320).hours == 4320
     assert "japan-dev.com" in UNAPPLYABLE_LISTING_HOSTS
     assert "jp.indeed.com" in UNAPPLYABLE_LISTING_HOSTS
+    assert "ranked.jp" in UNAPPLYABLE_LISTING_HOSTS
 
     # Expanded SWE role patterns match Japan engineering titles
     swe_patterns = compile_role_patterns(["swe"])
@@ -363,7 +370,252 @@ def test_age_window_and_role_filters_and_seed_integrity(monkeypatch: pytest.Monk
     )
     seed = json.loads(seed_path.read_text(encoding="utf-8"))
     assert seed["greenhouse"]["ZEALS"] == "zeals"
+    assert seed["greenhouse"]["PayPay"] == "paypay"
+    assert seed["greenhouse"]["PayPay Card"] == "paypaycard"
+    assert seed["greenhouse"]["PayPay Securities"] == "paypaysec"
+    assert seed["greenhouse"]["Tenstorrent"] == "tenstorrent"
+    assert seed["greenhouse"]["Scopely"] == "scopely"
+    assert seed["greenhouse"]["Startale"] == "startale"
     assert seed["ashby"]["Tailor"] == "tailor"
+    assert seed["ashby"]["Beyondsoft"] == "beyondsoft"
+    assert seed["ashby"]["Airwallex"] == "airwallex"
     assert seed["lever"]["Mujin"] == "mujininc"
+    assert seed["lever"]["ispace"] == "ispace-inc"
     assert seed["workable"]["Rapyuta Robotics"] == "rapyuta-robotics"
     assert seed["smartrecruiters"]["Renesas Electronics"] == "RenesasElectronics"
+
+
+def test_default_min_match_score_and_japan_locations(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.services.application_assistant.autopilot_runner import default_min_match_score
+    from app.services.job_discover.location_filter import is_japan_location
+    from app.services.job_discover.scraper_service import _normalize_japan_board_location
+
+    monkeypatch.delenv("AUTOPILOT_MIN_MATCH_SCORE", raising=False)
+    monkeypatch.delenv("CAREEROS_TARGET_COUNTRY", raising=False)
+    assert default_min_match_score() == 60.0
+    assert _normalize_japan_board_location("Remote", "paypay") == "Remote"
+
+    monkeypatch.setenv("CAREEROS_TARGET_COUNTRY", "japan")
+    assert default_min_match_score() == 0.0
+    assert _normalize_japan_board_location("Remote", "paypay") == "Remote, Japan"
+    assert _normalize_japan_board_location("Hybrid", "paypaycard") == "Hybrid, Japan"
+    assert _normalize_japan_board_location("", "zeals") == "Japan"
+    assert _normalize_japan_board_location("Remote", "stripe") == "Remote"
+    assert _normalize_japan_board_location("San Francisco, CA", "paypay") == "San Francisco, CA"
+
+    monkeypatch.setenv("AUTOPILOT_MIN_MATCH_SCORE", "42")
+    assert default_min_match_score() == 42.0
+
+    for loc in ("北海道札幌市", "愛知県", "東京都港区", "Aichi, Japan", "Hokkaido", "Tsukuba"):
+        assert is_japan_location(loc), loc
+
+
+def test_japandev_detail_sitemap_and_rankedjp_parsing(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.services.job_discover.sources.japandev import parse_japandev_detail_nuxt_html
+    from app.services.job_discover.sources.rankedjp import (
+        RankedJpSource,
+        _select_rankedjp_urls,
+        parse_rankedjp_job_html,
+    )
+
+    recent_iso = (datetime.now(UTC) - timedelta(days=1)).isoformat()
+    detail_nuxt = [
+        {"job": 1},
+        {
+            "id": 505,
+            "title": 2,
+            "slug": 3,
+            "location": 4,
+            "application_url": 5,
+            "company": 6,
+            "remote_level": 7,
+            "sponsors_visas": True,
+            "updated_at": 8,
+        },
+        "Senior Backend Engineer",
+        "paypay-sr-backend",
+        "Tokyo",
+        "https://job-boards.greenhouse.io/paypay/jobs/4089251004",
+        {"name": "PayPay", "slug": "paypay"},
+        "remote_level_partial",
+        recent_iso,
+    ]
+    detail_html = f'<script id="__NUXT_DATA__" type="application/json">{json.dumps(detail_nuxt)}</script>'
+    parsed_detail = parse_japandev_detail_nuxt_html(detail_html)
+    assert parsed_detail is not None
+    assert parsed_detail["application_url"] == "https://job-boards.greenhouse.io/paypay/jobs/4089251004"
+    assert parsed_detail["sponsors_visas"] is True
+
+    # Test JapanDevSource merging /jobs (1 hit) + sitemap.xml (1 duplicate + 1 new detail)
+    list_nuxt = [
+        {"algoliaState": 1},
+        {"nbHits": 1, "hits": 2},
+        [3],
+        {"id": 101, "title": 4, "slug": 5, "location": 6,
+         "application_url": 7, "company": 8, "remote_level": 9, "updated_at": 10},
+        "AI Platform Engineer",
+        "existing-role-slug",
+        "Tokyo",
+        "https://jobs.ashbyhq.com/tailor/111",
+        {"name": "Tailor", "slug": "tailor"},
+        "remote_level_full",
+        recent_iso,
+    ]
+    list_html = f'<script id="__NUXT_DATA__" type="application/json">{json.dumps(list_nuxt)}</script>'
+    sitemap_xml = (
+        "<urlset>"
+        "<url><loc>https://japan-dev.com/jobs/tailor/existing-role-slug</loc></url>"
+        "<url><loc>https://japan-dev.com/jobs/paypay/paypay-sr-backend</loc></url>"
+        "</urlset>"
+    )
+
+    async def fake_jdev_execute(self, client, url, **kwargs):
+        if "sitemap.xml" in url:
+            return SimpleNamespace(status_code=200, text=sitemap_xml)
+        if "paypay-sr-backend" in url:
+            return SimpleNamespace(status_code=200, text=detail_html)
+        return SimpleNamespace(status_code=200, text=list_html)
+
+    async def fake_resolve_none(client, jobs):
+        return None
+
+    async def fake_ats_none(jobs):
+        return None
+
+    monkeypatch.setattr(JapanDevSource, "execute_request", fake_jdev_execute)
+    monkeypatch.setattr(JapanDevSource, "_resolve_redirect_links", staticmethod(fake_resolve_none))
+    monkeypatch.setattr(JapanDevSource, "_resolve_missing_ats_urls", staticmethod(fake_ats_none))
+    jdev_jobs = asyncio.run(JapanDevSource().fetch_jobs(client=None, compiled_patterns=compile_role_patterns(["swe"])))
+    assert len(jdev_jobs) == 2
+    assert {j.company_name for j in jdev_jobs} == {"Tailor", "PayPay"}
+
+    # Ranked.jp primary anchor vs sidebar exclusion
+    ranked_html = """
+    <html><head>
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"JobPosting","title":"Backend Engineer (Python)","datePosted":"2026-11-28",
+     "hiringOrganization":{"@type":"Organization","name":"Startale"},
+     "jobLocation":{"@type":"Place","address":{"addressLocality":"Tokyo","addressCountry":"JP"}},
+     "description":"<p>Build web3 infra</p>"}
+    </script></head><body>
+    <a class="hosted-job-apply hosted-job-apply--head" href="https://job-boards.greenhouse.io/startale/jobs/12345">View original posting</a>
+    <aside><a href="https://jobs.ashbyhq.com/unrelated-sidebar/999">Featured</a></aside>
+    </body></html>
+    """
+    parsed_ranked = parse_rankedjp_job_html(ranked_html, "https://ranked.jp/en/japan/tokyo/software-and-it-jobs/backend-python-1/")
+    assert parsed_ranked is not None
+    assert parsed_ranked["apply_url"] == "https://job-boards.greenhouse.io/startale/jobs/12345"
+    assert "unrelated-sidebar" not in parsed_ranked["apply_url"]
+
+    ranked_sidebar_only_html = """
+    <html><head>
+    <script type="application/ld+json">
+    {"@type":"JobPosting","title":"Software Engineer","hiringOrganization":{"name":"Amazon"}}
+    </script></head><body>
+    <aside><a href="https://jobs.ashbyhq.com/openai/999">Featured</a></aside>
+    </body></html>
+    """
+    parsed_no_btn = parse_rankedjp_job_html(ranked_sidebar_only_html, "https://ranked.jp/en/japan/tokyo/software-and-it-jobs/amz-1/")
+    assert parsed_no_btn is not None
+    assert parsed_no_btn["apply_url"] == ""
+
+    selected = _select_rankedjp_urls(
+        "<urlset>"
+        "<url><loc>https://ranked.jp/en/japan/tokyo/business-and-corporate-jobs/sales-1/</loc></url>"
+        "<url><loc>https://ranked.jp/en/japan/tokyo/software-and-it-jobs/it-helpdesk-1/</loc></url>"
+        "<url><loc>https://ranked.jp/en/japan/tokyo/software-and-it-jobs/senior-ai-engineer-2/</loc></url>"
+        "</urlset>",
+        max_pages=2,
+    )
+    assert len(selected) == 2
+    assert selected[0].endswith("senior-ai-engineer-2/")
+    assert not any("business-and-corporate-jobs" in u for u in selected)
+
+    # Full RankedJpSource.fetch_jobs flow drops unresolvable jobs
+    ranked_sm = (
+        "<urlset>"
+        "<url><loc>https://ranked.jp/en/japan/tokyo/software-and-it-jobs/backend-python-1/</loc></url>"
+        "<url><loc>https://ranked.jp/en/japan/tokyo/software-and-it-jobs/amz-1/</loc></url>"
+        "</urlset>"
+    )
+
+    async def fake_ranked_execute(self, client, url, **kwargs):
+        if "sitemap" in url:
+            return SimpleNamespace(status_code=200, text=ranked_sm)
+        if "amz-1" in url:
+            return SimpleNamespace(status_code=200, text=ranked_sidebar_only_html)
+        return SimpleNamespace(status_code=200, text=ranked_html)
+
+    monkeypatch.setattr(RankedJpSource, "execute_request", fake_ranked_execute)
+    monkeypatch.setattr(RankedJpSource, "_resolve_redirect_links", staticmethod(fake_resolve_none))
+    monkeypatch.setattr(RankedJpSource, "_resolve_missing_ats_urls", staticmethod(fake_ats_none))
+    r_jobs = asyncio.run(RankedJpSource().fetch_jobs(client=None, compiled_patterns=compile_role_patterns(["swe"])))
+    assert len(r_jobs) == 1
+    assert r_jobs[0].company_name == "Startale"
+    assert r_jobs[0].location == "Tokyo, JP, Japan"
+
+
+def test_himalayas_and_jobicy_japan_mode(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.services.job_discover.sources.himalayas import HimalayasSource
+    from app.services.job_discover.sources.jobicy import JobicySource
+
+    him_calls: list[tuple[str, dict]] = []
+    recent_iso = (datetime.now(UTC) - timedelta(days=1)).isoformat()
+
+    async def fake_him_execute(self, client, url, params=None, **kwargs):
+        him_calls.append((url, dict(params or {})))
+        return SimpleNamespace(
+            status_code=200,
+            json=lambda: {
+                "jobs": [
+                    {
+                        "guid": "h-jp-1",
+                        "title": "Backend Engineer",
+                        "companyName": "Bjak",
+                        "applicationLink": "https://jobs.lever.co/bjak/123",
+                        "pubDate": recent_iso,
+                        "locationRestrictions": ["Japan"],
+                    }
+                ]
+                if (params or {}).get("q") == "backend engineer" and (params or {}).get("offset", 0) == 0
+                else []
+            },
+        )
+
+    monkeypatch.setattr(HimalayasSource, "execute_request", fake_him_execute)
+    monkeypatch.setenv("CAREEROS_TARGET_COUNTRY", "japan")
+    h_jobs = asyncio.run(
+        HimalayasSource().fetch_jobs(
+            client=None, company="all", config={}, compiled_patterns=compile_role_patterns(["swe"]), cutoff=datetime.now(UTC) - timedelta(days=30)
+        )
+    )
+    assert len(h_jobs) == 1
+    assert h_jobs[0].company_name == "Bjak"
+    assert any(url == HimalayasSource.SEARCH_API_BASE and params.get("country") == "Japan" for url, params in him_calls)
+
+    # US mode still hits API_BASE
+    him_calls.clear()
+    monkeypatch.delenv("CAREEROS_TARGET_COUNTRY", raising=False)
+    asyncio.run(
+        HimalayasSource().fetch_jobs(
+            client=None, company="all", config={}, compiled_patterns=compile_role_patterns(["swe"]), cutoff=datetime.now(UTC) - timedelta(days=30)
+        )
+    )
+    assert him_calls[0][0] == HimalayasSource.API_BASE
+
+    jobicy_urls: list[str] = []
+
+    async def fake_jobicy_execute(self, client, url, **kwargs):
+        jobicy_urls.append(url)
+        return SimpleNamespace(status_code=200, json=lambda: {"jobs": []})
+
+    monkeypatch.setattr(JobicySource, "execute_request", fake_jobicy_execute)
+    monkeypatch.setenv("CAREEROS_TARGET_COUNTRY", "japan")
+    asyncio.run(JobicySource().fetch_jobs(client=None))
+    assert "geo=japan" in jobicy_urls[-1]
+    assert "industry=" not in jobicy_urls[-1]
+
+    monkeypatch.delenv("CAREEROS_TARGET_COUNTRY", raising=False)
+    asyncio.run(JobicySource().fetch_jobs(client=None))
+    assert "geo=usa" in jobicy_urls[-1]
+    assert "industry=engineering" in jobicy_urls[-1]

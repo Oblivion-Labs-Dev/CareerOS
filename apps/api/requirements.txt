@@ -27,3 +27,4 @@ cryptography>=42.0.0
 psycopg2-binary>=2.9.9
 # JWT token authentication for multi-tenant auth / Supabase
 pyjwt>=2.8.0
+beautifulsoup4>=4.12.0

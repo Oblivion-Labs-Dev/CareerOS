@@ -32,15 +32,19 @@ class JobicySource(JobSourceAdapter):
         cutoff: datetime | None = None,
         role_keys: list[str] | None = None,
     ) -> list[NormalizedJob]:
+        from app.services.job_discover.location_filter import get_target_country
         from app.services.job_discover.scraper_service import is_recent, matches_title, s, strip_html
 
         start_time = time.perf_counter()
         cfg = config or {}
         count = cfg.get("count", 50)
-        industry = cfg.get("industry", "engineering")
-        geo = cfg.get("geo", "usa")
-
-        url = f"https://jobicy.com/api/v2/remote-jobs?count={count}&geo={geo}&industry={industry}"
+        if get_target_country() == "japan" and not cfg.get("geo"):
+            geo = "japan"
+            url = f"https://jobicy.com/api/v2/remote-jobs?count={count}&geo={geo}"
+        else:
+            industry = cfg.get("industry", "engineering")
+            geo = cfg.get("geo", "usa")
+            url = f"https://jobicy.com/api/v2/remote-jobs?count={count}&geo={geo}&industry={industry}"
 
         resp = await self.execute_request(client, url, timeout=20.0)
         if not resp or resp.status_code != 200:
