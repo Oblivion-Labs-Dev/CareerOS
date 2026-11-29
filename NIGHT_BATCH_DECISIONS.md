@@ -8,17 +8,26 @@ exists so decision-worthy events don't need to interrupt the user overnight.
 
 ## 2026-11-29 (night) — Japan-only run armed on Oracle VM
 
+**Headline**
+- Started `10:39 UTC`; paused on starvation (`submittable=0`) at `10:49 UTC`; sentinel + 30-min audit loop monitored `~9.1 hours` until explicit user stop at `19:46 UTC` (`processed=4`, `submitted=0`).
+- Stopped cleanly at `19:46 UTC`: `task-353` cron cancelled, `careeros-nightloop` tmux session killed (0 sentinel processes left), `POST /application-assistant/autopilot/stop` confirmed (`running=False`). `careeros-api` tmux remains up on `127.0.0.1:4000`.
+
 **State**
 - Running on Oracle VM (`sutra-oracle`, `ubuntu@129.146.167.177`, `feat/japan-night-loop`), targeting Japan-only (`CAREEROS_TARGET_COUNTRY=japan`, `ALLOW_REAL_SUBMISSION=true`, `AA_HEADLESS=true`, `submittableBoardsOnly=true`).
 - Tmux sessions: `careeros-api` (`127.0.0.1:4000`, PID `2998726`), `careeros-nightloop` (`scripts/nightloop-sentinel.sh`, PID `3005429`).
 - Encrypted backup restored (`Backup 20261007T210931`, 710 entries, SQLite integrity `ok`; 2,821 existing US `QUEUED` rows preserved untouched and excluded at claim time in Japan mode).
 - Verified & added 9 Japan-active ATS boards to `default_company_config.json`: Greenhouse (`adyen`, `braze`, `celonis`, `fastly`, `mixpanel`, `zscaler`), Ashby (`vanta`), Lever (`woven-by-toyota`, `coupa`).
-- 30-day (`hours=720`, `roles=swe`, `mode=ats`) scrape completed: 4,781 total indexed; 5 Japan `QUEUED` jobs (4 submittable: Cursor, OpenAI, xAI ×2; 1 non-submittable: Kraken Tech).
-- Autopilot run `aprun_de802645-076b-4271-a974-dd8e8015d896` started `10:39:26 UTC` (`targetProcessCount=100`, `concurrency=1`, `submittableBoardsOnly=true`, `minMatchScore=60.0`).
-- Initial batch outcome: `Xai — Sr. Backend Engineer, Enterprise (Japan)` (match 65.6%) opened on Greenhouse via Playwright Chromium 159, filled contact info + resume + 4 dropdowns, and safely staged `NEEDS_REVIEW` on required subjective essay `"What Exceptional Work Have You Done?"`; `Cursor` (50%) and `OpenAI` (52%) staged `NEEDS_REVIEW` below the 60% match floor.
+- 30-day (`hours=720`, `roles=swe`, `mode=ats`) scrape indexed 4,781 total roles; 5 Japan `QUEUED` jobs (4 submittable: Cursor, OpenAI, xAI ×2; 1 non-submittable: Kraken Tech).
 
-**Configuration notes / missing optional env**
-- `GMAIL_APP_PASSWORD` and `GEMINI_API_KEY` are not configured in `~/CareerOS` on `sutra-oracle` (Greenhouse email security code auto-polling and LLM form-healing fallback are inactive without them).
+**Audit Ticks (`10:53 UTC` – `19:23 UTC`)**
+- Both tmux sessions (`careeros-api`, `careeros-nightloop`) healthy; sentinel ran cleanly every 30 min (`11:10` through `19:19 UTC`), audit checks through `19:23 UTC` (`0` new roles, `4,781` indexed).
+- Screenshot audit (`apjob_e7cbb60b-1184-444c-a1b3-4141b9d1bf62_needs_review.png`, `Xai — Sr. Backend Engineer, Enterprise (Japan)`): all filled fields verified accurate (name, email, phone, `Akshay_Borse_Resume.pdf`, `Auburn, WA`, US sponsorship `Yes`, SpaceXSI history `I have never worked for...`, referral `LinkedIn`); required essay `"What exceptional work have you done?"` left blank and safely staged `NEEDS_REVIEW`.
+- `Cursor — Forward Deployed Engineer - Japan` (50%), `Openai — Forward Deployed Engineer (FDE), Cyber - Tokyo` (52%), and `Xai — Sr. Security Engineer, GRC APAC Fintech & Financial Services` (46%) staged `NEEDS_REVIEW` below the 60% match floor; `Kraken Tech` (`https://kraken.techhelp`) remains `QUEUED` (`submittable=0`).
+- Runner remains `PAUSED` (starved) while sentinel continues fresh pulls every 30 min.
+
+**Decisions for the user / missing optional env**
+- `GMAIL_APP_PASSWORD` and `GEMINI_API_KEY` are not configured in `~/CareerOS` on `sutra-oracle`.
+- Japan SWE submittable pool is currently starved at 60% match floor (`Cursor`, `OpenAI`, `Xai` ×1 parked below 60%). Lowering `minMatchScore` to `0` or adding more Japan ATS boards / broader SWE title patterns would unlock them.
 
 ---
 
