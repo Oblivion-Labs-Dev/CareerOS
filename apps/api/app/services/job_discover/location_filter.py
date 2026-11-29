@@ -1,7 +1,8 @@
-"""US-only location filtering for job discovery scrapers."""
+"""Location filtering for job discovery scrapers (US default, optional Japan target)."""
 
 from __future__ import annotations
 
+import os
 import re
 
 # ── US-only location filter ─────────────────────────────────────────────────
@@ -68,3 +69,43 @@ def is_us_location(location: str) -> bool:
     if _FOREIGN_PAT.search(loc):
         return False
     return True  # Can't determine → include
+
+
+# ── Japan target location filter ────────────────────────────────────────────
+
+_JAPAN_PAT = re.compile(
+    r"\b(?:japan|tokyo|osaka|kyoto|yokohama|fukuoka|nagoya|sapporo|"
+    r"shibuya|shinjuku|roppongi|minato|chiyoda|meguro|shinagawa|"
+    r"kobe|sendai|kanagawa|saitama|chiba)\b",
+    re.IGNORECASE,
+)
+_JAPAN_KANJI_PAT = re.compile(r"日本|東京|大阪|京都|横浜|福岡|名古屋|渋谷|新宿")
+_JAPAN_CODE_PAT = re.compile(r"(?:^|[\s,|(/-])JP(?:$|[\s,|)/-])")
+
+
+def get_target_country() -> str:
+    """Active target country from CAREEROS_TARGET_COUNTRY (defaults to 'us')."""
+    return (os.environ.get("CAREEROS_TARGET_COUNTRY") or "us").strip().lower() or "us"
+
+
+def is_japan_location(location: str) -> bool:
+    """Check if a location string explicitly names Japan or a Japanese city/code.
+
+    Generic/empty or bare 'Remote' strings return False so US/global postings do
+    not flood a Japan-only run.
+    """
+    if not location or not str(location).strip():
+        return False
+    loc = str(location).strip()
+    return bool(
+        _JAPAN_PAT.search(loc)
+        or _JAPAN_KANJI_PAT.search(loc)
+        or _JAPAN_CODE_PAT.search(loc)
+    )
+
+
+def is_target_location(location: str) -> bool:
+    """Match a location string against the configured target country."""
+    if get_target_country() == "japan":
+        return is_japan_location(location)
+    return is_us_location(location)

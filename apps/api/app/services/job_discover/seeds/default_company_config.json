@@ -40,7 +40,13 @@
     "Together AI": "togetherai",
     "Figure": "figure",
     "HeyGen": "heygen",
-    "Labelbox": "labelbox"
+    "Labelbox": "labelbox",
+    "Adyen": "adyen",
+    "Braze": "braze",
+    "Celonis": "celonis",
+    "Fastly": "fastly",
+    "Mixpanel": "mixpanel",
+    "Zscaler": "zscaler"
   },
   "ashby": {
     "Ramp": "ramp",
@@ -76,11 +82,14 @@
     "Granola": "granola",
     "Simular": "simular",
     "Poolside": "poolside",
-    "Zed": "zed"
+    "Zed": "zed",
+    "Vanta": "vanta"
   },
   "lever": {
     "Palantir": "palantir",
-    "Spotify": "spotify"
+    "Spotify": "spotify",
+    "Woven by Toyota": "woven-by-toyota",
+    "Coupa": "coupa"
   },
   "workable": {
     "Hugging Face": "huggingface"

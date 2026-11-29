@@ -14,6 +14,10 @@ from app.services.application_assistant.ranking_preferences import (
     get_ranking_preferences,
     matches_preferred_location,
 )
+from app.services.job_discover.location_filter import (
+    get_target_country,
+    is_japan_location,
+)
 
 
 DEFAULT_MIN_MATCH_SCORE = 60.0
@@ -418,6 +422,19 @@ def is_washington_location(job: dict[str, Any]) -> bool:
     return bool(loc_l) and not _DC_LOCATION.search(loc_l) and bool(_WA_LOCATION.search(loc_l))
 
 
+def job_matches_japan(job: dict[str, Any]) -> bool:
+    """Whether a job posting's location(s) or title explicitly target Japan."""
+    candidates: list[str] = [str(job.get("location") or "")]
+    for loc in job.get("locations") or []:
+        if loc:
+            candidates.append(str(loc))
+    if isinstance(job.get("metadata"), dict) and job["metadata"].get("location"):
+        candidates.append(str(job["metadata"]["location"]))
+    if job.get("title"):
+        candidates.append(str(job["title"]))
+    return any(is_japan_location(c) for c in candidates if c)
+
+
 def is_preferred_location(job: dict[str, Any]) -> bool:
     """Whether the posting is in one of the user's preferred locations.
 
@@ -703,123 +720,127 @@ def evaluate_hard_filters(
     if role_rejection:
         return False, role_rejection
 
-    # 4. Location Filter (United States Positions Only)
+    # 4. Location Filter (United States by default, or Japan when targeted)
     job_loc = (job.get("location") or "").lower()
     job_wp = (job.get("workplaceType") or "").lower()
-    
-    # Check for international non-US countries / locations to exclude
-    non_us_indicators = [
-        "poland", "warsaw", "krakow", "uk", "united kingdom", "london",
-        "canada", "toronto", "vancouver", "germany", "berlin", "munich",
-        "india", "bangalore", "hyderabad", "france", "paris", "brazil",
-        "australia", "sydney", "singapore", "ireland", "dublin", "japan",
-        "tokyo", "china", "emea", "apac", "latam", "mexico", "netherlands",
-        "amsterdam", "spain", "madrid", "barcelona", "sweden", "stockholm",
-        "chile", "argentina", "colombia", "turkey", "peru", "ecuador",
-        "uruguay", "venezuela", "bolivia", "paraguay", "costa rica",
-        "panama", "guatemala", "el salvador", "honduras", "nicaragua",
-        "dominican republic", "bogota", "buenos aires", "santiago",
-        "lima", "istanbul", "ankara", "sao paulo", "rio de janeiro",
-        "portugal", "lisbon", "italy", "rome", "milan", "switzerland",
-        "zurich", "austria", "vienna", "belgium", "brussels", "denmark",
-        "copenhagen", "norway", "oslo", "finland", "helsinki", "israel",
-        "tel aviv", "south africa", "philippines", "manila", "vietnam",
-        "indonesia", "malaysia", "thailand", "south korea", "seoul",
-        "new zealand", "egypt", "nigeria", "kenya", "uae", "dubai",
-        "hungary", "budapest", "czech", "prague", "romania", "bucharest",
-        "bulgaria", "sofia", "greece", "athens", "ukraine", "kyiv", "kiev",
-        "serbia", "belgrade", "croatia", "slovakia", "slovenia", "lithuania",
-        "latvia", "estonia", "tallinn", "riga", "vilnius", "pakistan",
-        "bangladesh", "sri lanka", "morocco", "tunisia", "ghana", "taiwan",
-        "hong kong", "saudi", "qatar", "jordan", "armenia", "georgia (country)",
-    ]
-    # Strong US evidence: phrases, full state names and major US cities, safe to
-    # match as substrings. A location naming one of these is a US-eligible
-    # posting even when it also lists other countries ("Remote, Canada; Remote,
-    # United States", "Vienna, Virginia, United States", "SF, NY, Portland, or
-    # Remote within US/Canada") - those were all rejected as non-US before.
-    us_indicators = [
-        "united states", "usa", "u.s.", "remote - us", "remote (us", "us remote",
-        "remote in us", ", us", ", usa", "nyc", "new york city",
-        "alabama", "alaska", "arizona", "arkansas", "california", "colorado",
-        "connecticut", "delaware", "florida", "hawaii", "idaho", "illinois",
-        "indiana", "iowa", "kansas", "kentucky", "louisiana", "maine", "maryland",
-        "massachusetts", "michigan", "minnesota", "mississippi", "missouri",
-        "montana", "nebraska", "nevada", "new hampshire", "new jersey",
-        "new mexico", "new york", "north carolina", "north dakota", "ohio",
-        "oklahoma", "oregon", "pennsylvania", "rhode island", "south carolina",
-        "south dakota", "tennessee", "texas", "utah", "vermont", "virginia",
-        "washington", "wisconsin", "wyoming",
-        "seattle", "bellevue", "redmond", "austin", "san francisco", "boston",
-        "los angeles", "chicago", "atlanta", "denver", "miami", "dallas",
-        "houston", "phoenix", "philadelphia", "san diego", "san jose",
-        "palo alto", "mountain view", "menlo park", "portland", "pittsburgh",
-        "raleigh", "salt lake city", "minneapolis", "detroit", "nashville",
-        "indianapolis", "santa clara", "cupertino", "sunnyvale",
-        "redwood city", "foster city", "milpitas", "santa rosa",
-        "hayward", "fremont", "oakland", "berkeley", "richmond",
-        "santa monica", "burbank", "glendale", "long beach",
-        "anaheim", "irvine", "santa barbara", "camarillo",
-        "oxnard", "thousand oaks", "palmdale", "lancaster",
-    ]
-    # Weak US evidence: state abbreviations and short city codes, matched as
-    # whole tokens only ("Budapest, Hungary" contains "ga", "Poland" contains
-    # "la"). Weak evidence alone never outweighs a named non-US place:
-    # "Hyderabad, in" is India, not Indiana, and "CA-Ontario-Toronto" is Canada.
-    us_state_abbr = {
-        "al", "ak", "az", "ar", "ca", "co", "ct", "de", "fl", "ga", "hi", "id",
-        "il", "in", "ia", "ks", "ky", "la", "me", "md", "ma", "mi", "mn", "ms",
-        "mo", "mt", "ne", "nv", "nh", "nj", "nm", "ny", "nc", "nd", "oh", "ok",
-        "or", "pa", "ri", "sc", "sd", "tn", "tx", "ut", "vt", "va", "wa", "wv",
-        "wi", "wy", "dc", "us", "usa", "sf", "nyc",
-    }
-    # Locations that name no country at all. Treated like a bare "remote": the
-    # posting is not known to be outside the US, so it is not rejected for it.
-    ambiguous_location = re.compile(
-        r"^\s*$|hybrid|in[- ]office|on[- ]?site|multiple locations|\b\d+\s+locations?\b|flexible"
-        r"|\banywhere\b|\bworldwide\b",
-        flags=re.I,
-    )
 
-    # Opt-in (profile.allowInternationalLocations): postings outside the United
-    # States are no longer rejected at all. They still rank below every US
-    # posting, because queue_priority_score applies INTERNATIONAL_QUEUE_PENALTY.
-    allow_international = str(profile.get("allowInternationalLocations", "")).strip().lower() in (
-        "yes", "true", "1",
-    )
-
-    if job_loc or title_lower:
-        strong_us = any(ind in job_loc for ind in us_indicators)
-        tokens = {t.strip(" .;|()") for t in re.split(r"[,\s/\-]+", job_loc)} if job_loc else set()
-        weak_us = bool(tokens & us_state_abbr)
-        # "uk" is the one indicator short enough to hide inside ordinary words
-        # ("Milwaukee", "Duke Energy"), so it only counts as a whole token.
-        title_tokens = {t.strip(" .;|()") for t in re.split(r"[,\s/\-]+", title_lower)}
-        names_non_us = any(
-            country in job_loc or country in title_lower
-            for country in non_us_indicators if country != "uk"
-        ) or "uk" in tokens or "uk" in title_tokens
-
-        if names_non_us and not strong_us and not allow_international:
-            return False, f"Location '{job.get('location')}' is outside the United States"
-
-        # A region in the title is the employer saying who the role is for, and
-        # it outranks US-looking location text: "LATAM Software Engineer" listed
-        # "Virgin Islands, U.S." and "Core Product (Europe)" listed "Remote
-        # (United States)", and both were applied to.
-        title_region = re.search(
-            r"\b(latam|latin america|europe|emea|apac|canada|uk|united kingdom|india|"
-            r"mexico|brazil|germany|poland|ireland|australia|singapore|japan)\b",
-            title_lower,
+    if get_target_country() == "japan":
+        if not job_matches_japan(job):
+            return False, f"Location '{job.get('location')}' is outside target country (Japan)"
+    else:
+        # Check for international non-US countries / locations to exclude
+        non_us_indicators = [
+            "poland", "warsaw", "krakow", "uk", "united kingdom", "london",
+            "canada", "toronto", "vancouver", "germany", "berlin", "munich",
+            "india", "bangalore", "hyderabad", "france", "paris", "brazil",
+            "australia", "sydney", "singapore", "ireland", "dublin", "japan",
+            "tokyo", "china", "emea", "apac", "latam", "mexico", "netherlands",
+            "amsterdam", "spain", "madrid", "barcelona", "sweden", "stockholm",
+            "chile", "argentina", "colombia", "turkey", "peru", "ecuador",
+            "uruguay", "venezuela", "bolivia", "paraguay", "costa rica",
+            "panama", "guatemala", "el salvador", "honduras", "nicaragua",
+            "dominican republic", "bogota", "buenos aires", "santiago",
+            "lima", "istanbul", "ankara", "sao paulo", "rio de janeiro",
+            "portugal", "lisbon", "italy", "rome", "milan", "switzerland",
+            "zurich", "austria", "vienna", "belgium", "brussels", "denmark",
+            "copenhagen", "norway", "oslo", "finland", "helsinki", "israel",
+            "tel aviv", "south africa", "philippines", "manila", "vietnam",
+            "indonesia", "malaysia", "thailand", "south korea", "seoul",
+            "new zealand", "egypt", "nigeria", "kenya", "uae", "dubai",
+            "hungary", "budapest", "czech", "prague", "romania", "bucharest",
+            "bulgaria", "sofia", "greece", "athens", "ukraine", "kyiv", "kiev",
+            "serbia", "belgrade", "croatia", "slovakia", "slovenia", "lithuania",
+            "latvia", "estonia", "tallinn", "riga", "vilnius", "pakistan",
+            "bangladesh", "sri lanka", "morocco", "tunisia", "ghana", "taiwan",
+            "hong kong", "saudi", "qatar", "jordan", "armenia", "georgia (country)",
+        ]
+        # Strong US evidence: phrases, full state names and major US cities, safe to
+        # match as substrings. A location naming one of these is a US-eligible
+        # posting even when it also lists other countries ("Remote, Canada; Remote,
+        # United States", "Vienna, Virginia, United States", "SF, NY, Portland, or
+        # Remote within US/Canada") - those were all rejected as non-US before.
+        us_indicators = [
+            "united states", "usa", "u.s.", "remote - us", "remote (us", "us remote",
+            "remote in us", ", us", ", usa", "nyc", "new york city",
+            "alabama", "alaska", "arizona", "arkansas", "california", "colorado",
+            "connecticut", "delaware", "florida", "hawaii", "idaho", "illinois",
+            "indiana", "iowa", "kansas", "kentucky", "louisiana", "maine", "maryland",
+            "massachusetts", "michigan", "minnesota", "mississippi", "missouri",
+            "montana", "nebraska", "nevada", "new hampshire", "new jersey",
+            "new mexico", "new york", "north carolina", "north dakota", "ohio",
+            "oklahoma", "oregon", "pennsylvania", "rhode island", "south carolina",
+            "south dakota", "tennessee", "texas", "utah", "vermont", "virginia",
+            "washington", "wisconsin", "wyoming",
+            "seattle", "bellevue", "redmond", "austin", "san francisco", "boston",
+            "los angeles", "chicago", "atlanta", "denver", "miami", "dallas",
+            "houston", "phoenix", "philadelphia", "san diego", "san jose",
+            "palo alto", "mountain view", "menlo park", "portland", "pittsburgh",
+            "raleigh", "salt lake city", "minneapolis", "detroit", "nashville",
+            "indianapolis", "santa clara", "cupertino", "sunnyvale",
+            "redwood city", "foster city", "milpitas", "santa rosa",
+            "hayward", "fremont", "oakland", "berkeley", "richmond",
+            "santa monica", "burbank", "glendale", "long beach",
+            "anaheim", "irvine", "santa barbara", "camarillo",
+            "oxnard", "thousand oaks", "palmdale", "lancaster",
+        ]
+        # Weak US evidence: state abbreviations and short city codes, matched as
+        # whole tokens only ("Budapest, Hungary" contains "ga", "Poland" contains
+        # "la"). Weak evidence alone never outweighs a named non-US place:
+        # "Hyderabad, in" is India, not Indiana, and "CA-Ontario-Toronto" is Canada.
+        us_state_abbr = {
+            "al", "ak", "az", "ar", "ca", "co", "ct", "de", "fl", "ga", "hi", "id",
+            "il", "in", "ia", "ks", "ky", "la", "me", "md", "ma", "mi", "mn", "ms",
+            "mo", "mt", "ne", "nv", "nh", "nj", "nm", "ny", "nc", "nd", "oh", "ok",
+            "or", "pa", "ri", "sc", "sd", "tn", "tx", "ut", "vt", "va", "wa", "wv",
+            "wi", "wy", "dc", "us", "usa", "sf", "nyc",
+        }
+        # Locations that name no country at all. Treated like a bare "remote": the
+        # posting is not known to be outside the US, so it is not rejected for it.
+        ambiguous_location = re.compile(
+            r"^\s*$|hybrid|in[- ]office|on[- ]?site|multiple locations|\b\d+\s+locations?\b|flexible"
+            r"|\banywhere\b|\bworldwide\b",
+            flags=re.I,
         )
-        title_names_us = bool(title_tokens & {"us", "usa"}) or any(ind in title_lower for ind in us_indicators)
-        if title_region and not title_names_us and not allow_international:
-            return False, f"Title '{job.get('title')}' is for {title_region.group(1).upper()}, not the United States"
 
-        if job_loc and not names_non_us and not allow_international:
-            has_us_marker = strong_us or weak_us or "remote" in job_loc or bool(ambiguous_location.search(job_loc))
-            if not has_us_marker:
-                return False, f"Location '{job.get('location')}' does not match United States criteria"
+        # Opt-in (profile.allowInternationalLocations): postings outside the United
+        # States are no longer rejected at all. They still rank below every US
+        # posting, because queue_priority_score applies INTERNATIONAL_QUEUE_PENALTY.
+        allow_international = str(profile.get("allowInternationalLocations", "")).strip().lower() in (
+            "yes", "true", "1",
+        )
+
+        if job_loc or title_lower:
+            strong_us = any(ind in job_loc for ind in us_indicators)
+            tokens = {t.strip(" .;|()") for t in re.split(r"[,\s/\-]+", job_loc)} if job_loc else set()
+            weak_us = bool(tokens & us_state_abbr)
+            # "uk" is the one indicator short enough to hide inside ordinary words
+            # ("Milwaukee", "Duke Energy"), so it only counts as a whole token.
+            title_tokens = {t.strip(" .;|()") for t in re.split(r"[,\s/\-]+", title_lower)}
+            names_non_us = any(
+                country in job_loc or country in title_lower
+                for country in non_us_indicators if country != "uk"
+            ) or "uk" in tokens or "uk" in title_tokens
+
+            if names_non_us and not strong_us and not allow_international:
+                return False, f"Location '{job.get('location')}' is outside the United States"
+
+            # A region in the title is the employer saying who the role is for, and
+            # it outranks US-looking location text: "LATAM Software Engineer" listed
+            # "Virgin Islands, U.S." and "Core Product (Europe)" listed "Remote
+            # (United States)", and both were applied to.
+            title_region = re.search(
+                r"\b(latam|latin america|europe|emea|apac|canada|uk|united kingdom|india|"
+                r"mexico|brazil|germany|poland|ireland|australia|singapore|japan)\b",
+                title_lower,
+            )
+            title_names_us = bool(title_tokens & {"us", "usa"}) or any(ind in title_lower for ind in us_indicators)
+            if title_region and not title_names_us and not allow_international:
+                return False, f"Title '{job.get('title')}' is for {title_region.group(1).upper()}, not the United States"
+
+            if job_loc and not names_non_us and not allow_international:
+                has_us_marker = strong_us or weak_us or "remote" in job_loc or bool(ambiguous_location.search(job_loc))
+                if not has_us_marker:
+                    return False, f"Location '{job.get('location')}' does not match United States criteria"
 
     # 5. Employment Type Constraints
     job_emp = (job.get("employmentType") or "").lower()
@@ -1045,9 +1066,14 @@ def queue_priority_score(job: dict[str, Any]) -> float:
     6. Freshness within the band, then match score.
     International postings are penalized below every domestic posting.
     """
-    international_penalty = (
-        INTERNATIONAL_QUEUE_PENALTY if is_international_location(job) else 0.0
-    )
+    if get_target_country() == "japan":
+        international_penalty = (
+            0.0 if job_matches_japan(job) else INTERNATIONAL_QUEUE_PENALTY
+        )
+    else:
+        international_penalty = (
+            INTERNATIONAL_QUEUE_PENALTY if is_international_location(job) else 0.0
+        )
     if not get_ranking_preferences().owner_taste:
         # Neutral preset (any user): recency band, preferred location, then
         # the match score against the user's own resume.

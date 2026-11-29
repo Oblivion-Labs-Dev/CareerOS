@@ -24,6 +24,7 @@ import httpx
 
 from app.services.job_discover.location_filter import (
     US_STATES_ABBR,
+    is_target_location,
     is_us_location,
 )
 
@@ -792,5 +793,5 @@ async def scrape_bigtech(
     # — the local role filter is what actually keeps the index clean.
     return [
         j for j in all_jobs
-        if is_us_location(j.get("location", "")) and matches_role(j.get("title", ""))
+        if is_target_location(j.get("location", "")) and matches_role(j.get("title", ""))
     ]

@@ -548,12 +548,39 @@ def _own_city_option(options: list[str], profile: dict[str, Any]) -> str | None:
 
 _FOREIGN_JURISDICTION = re.compile(
     r"\b(?:canada|canadian|europe|european|eu|united\s+kingdom|uk|britain|mexico|ireland|germany"
-    r"|france|netherlands|spain|poland|portugal|israel|australia|singapore|japan|brazil|india)\b",
+    r"|france|netherlands|spain|poland|portugal|israel|australia|singapore|japan|tokyo|osaka|kyoto|brazil|india)\b",
     re.I,
 )
 # "US" is matched case-sensitively so the pronoun in "tell us" does not count.
 _US_ABBREVIATION = re.compile(r"\bU\.S\.(?:A\.)?|\bUSA?\b")
 _US_SPELLED_OUT = re.compile(r"\bunited\s+states\b|\bamerica\b", re.I)
+
+_JAPAN_LANGUAGE_QUESTION = re.compile(
+    r"(?:\b(?:japanese|jlpt)\b.{0,40}\b(?:proficiency|level|fluen\w*|speak|spoken|read|write|business|native|conversational|skill|n[1-5])\b"
+    r"|\b(?:speak|read|write|fluent\s+in|proficiency\s+in)\b.{0,25}\bjapanese\b"
+    r"|\bjlpt\b|\bn[1-5]\b.{0,20}\bjapanese\b)",
+    re.I,
+)
+_JAPAN_SALARY_QUESTION = re.compile(
+    r"\b(?:salary|compensation|pay|wage|remuneration|ote|jpy|yen)\b|¥|万円|年収",
+    re.I,
+)
+_ASKS_SPONSORSHIP_TYPE = re.compile(
+    r"\b(?:what|which|explain|specify|describe)\b.{0,25}\b(?:visa|sponsorship|status)\b",
+    re.I,
+)
+
+
+def _is_japan_job_context(question: str, job_location: str) -> bool:
+    """True when resolving a non-US-specific question for a Japan job."""
+    from app.services.job_discover.location_filter import get_target_country, is_japan_location
+
+    text = question or ""
+    if _US_ABBREVIATION.search(text) or _US_SPELLED_OUT.search(text):
+        return False
+    if job_location:
+        return is_japan_location(job_location)
+    return get_target_country() == "japan"
 
 
 def _foreign_jurisdiction_answer(question: str, qtype: QuestionType, profile: dict) -> str | None:
@@ -619,6 +646,7 @@ def resolve_answer(
     field_id: str = "",
     answer_lib: list[dict[str, Any]] | None = None,
     question_type: QuestionType | None = None,
+    job_location: str = "",
 ) -> AnswerResolution:
     """Resolve an application field answer, then flag the *question itself*
     if it's worth a second look before the candidate answers it.
@@ -632,6 +660,7 @@ def resolve_answer(
     resolution = _resolve_answer_impl(
         question_text, profile, options=options, field_id=field_id,
         answer_lib=answer_lib, question_type=question_type,
+        job_location=job_location,
     )
     if resolution.answer and _UNFILLED_PLACEHOLDER.search(str(resolution.answer)):
         # Fail closed: whatever source produced it, an answer still holding a
@@ -700,6 +729,7 @@ def _resolve_answer_impl(
     field_id: str = "",
     answer_lib: list[dict[str, Any]] | None = None,
     question_type: QuestionType | None = None,
+    job_location: str = "",
 ) -> AnswerResolution:
     """Resolve an application field answer using the canonical profile.
 
@@ -709,6 +739,19 @@ def _resolve_answer_impl(
     options = [o for o in options or [] if not _PLACEHOLDER_OPTION.match(o or "")] or None
     qtype = question_type or classify_question(question_text, field_id, options)
     opts = options or []
+    effective_job_location = job_location or str(profile.get("_jobLocation") or "")
+    japan_context = _is_japan_job_context(question_text, effective_job_location)
+    japan_needs_review = japan_context and (
+        qtype in (QuestionType.SALARY, QuestionType.SALARY_CURRENCY)
+        or bool(_JAPAN_LANGUAGE_QUESTION.search(question_text or ""))
+        or (qtype == QuestionType.UNKNOWN and bool(_JAPAN_SALARY_QUESTION.search(question_text or "")))
+        or bool(_ASKS_VISA_TYPE.search(question_text or "") or _ASKS_SPONSORSHIP_TYPE.search(question_text or ""))
+    )
+    japan_auth_override = japan_context and qtype in (
+        QuestionType.WORK_AUTHORIZED,
+        QuestionType.PERMANENT_WORK_AUTHORIZATION,
+        QuestionType.SPONSORSHIP_REQUIRED,
+    )
 
     resolution = AnswerResolution(
         field_id=field_id,
@@ -759,6 +802,15 @@ def _resolve_answer_impl(
         resolution.confidence = 1.0
         return resolution
 
+    if japan_needs_review:
+        resolution.answer = None
+        resolution.resolution_method = UNKNOWN_METHOD
+        resolution.confidence = 0.0
+        resolution.blocking_errors.append(
+            "Japan-specific salary, visa type, or Japanese language question requires candidate review."
+        )
+        return resolution
+
     foreign = _foreign_jurisdiction_answer(question_text, qtype, profile)
     if foreign:
         resolution.answer = (_match_option(opts, foreign) if opts else None) or foreign
@@ -775,7 +827,25 @@ def _resolve_answer_impl(
         resolution.confidence = 1.0
         return resolution
 
-    visa_type = _visa_type_answer(question_text, profile) if not opts else None
+    if japan_auth_override:
+        desired = "Yes" if qtype == QuestionType.SPONSORSHIP_REQUIRED else "No"
+        if opts:
+            matched = _match_option(opts, desired)
+            if not matched:
+                resolution.answer = None
+                resolution.resolution_method = UNKNOWN_METHOD
+                resolution.confidence = 0.0
+                return resolution
+            resolution.answer = matched
+            resolution.resolution_method = PROFILE_OPTION_MAPPING
+        else:
+            resolution.answer = desired
+            resolution.resolution_method = DETERMINISTIC_RULE
+        resolution.profile_key = "workAuth.japanSponsorship"
+        resolution.confidence = 1.0
+        return resolution
+
+    visa_type = _visa_type_answer(question_text, profile) if (not opts and not japan_context) else None
     if visa_type:
         resolution.answer = visa_type
         resolution.resolution_method = PROFILE_EXACT
@@ -789,6 +859,10 @@ def _resolve_answer_impl(
     )
 
     screening = match_screening_answer(question_text, profile)
+    if screening and japan_context and _JAPAN_SALARY_QUESTION.search(question_text or ""):
+        screening = None
+    if screening and japan_context and _JAPAN_LANGUAGE_QUESTION.search(question_text or ""):
+        screening = None
     if screening and qtype in _PROFILE_IDENTITY_TYPES:
         # Cisco's "Email Address" matched a saved "Address 1" answer by its
         # bare "address" wording and was filled with the street address.

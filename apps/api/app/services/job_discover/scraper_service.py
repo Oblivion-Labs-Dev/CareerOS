@@ -266,6 +266,9 @@ def s(v) -> str:
 
 from app.services.job_discover.location_filter import (
     US_STATES_ABBR,
+    get_target_country,
+    is_japan_location,
+    is_target_location,
     is_us_location,
 )
 
@@ -952,7 +955,8 @@ async def scrape_arbeitnow(
 
                 company_name = job.get("company_name", "")
                 location = job.get("location", "") or ("Remote" if job.get("remote") else "")
-                if not _confidently_us_location(location):
+                loc_ok = is_japan_location(location) if get_target_country() == "japan" else _confidently_us_location(location)
+                if not loc_ok:
                     continue
 
                 all_jobs.append({
@@ -1016,7 +1020,8 @@ async def scrape_remotive(
                 continue
 
             location = job.get("candidate_required_location", "") or "Remote"
-            if not _confidently_us_location(location):
+            loc_ok = is_japan_location(location) if get_target_country() == "japan" else _confidently_us_location(location)
+            if not loc_ok:
                 continue
 
             all_jobs.append({
@@ -1096,7 +1101,9 @@ def _as_job_dicts(result) -> list[dict]:
             job = item
         else:
             continue
-        if is_us_location(job.get("location", "")):
+        primary_loc = job.get("location", "")
+        extra_locs = job.get("locations") or []
+        if is_target_location(primary_loc) or any(is_target_location(str(loc)) for loc in extra_locs):
             jobs.append(job)
     return jobs
 

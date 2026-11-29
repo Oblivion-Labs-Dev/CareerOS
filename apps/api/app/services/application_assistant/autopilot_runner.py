@@ -1237,7 +1237,31 @@ class AutopilotRunner:
             # what was already waiting. list_autopilot_jobs returns rows in
             # storage order, so without this the runner would apply to whichever
             # job happens to sit at the front of the table.
-            from app.services.application_assistant.job_filter_ranker import queue_priority_score
+            from app.services.application_assistant.job_filter_ranker import (
+                job_matches_japan,
+                queue_priority_score,
+            )
+            from app.services.job_discover.location_filter import get_target_country
+
+            if get_target_country() == "japan":
+                queued = [
+                    j for j in queued
+                    if j.get("id") in self.manual_apply_job_ids or job_matches_japan(j)
+                ]
+                if not queued:
+                    with session_scope() as db:
+                        r = get_autopilot_run(db, run["id"])
+                        if r:
+                            r["status"] = AutopilotRunStatus.PAUSED.value
+                            r["lastHeartbeatAt"] = now_iso()
+                            r["currentJobId"] = None
+                            save_autopilot_run(db, r)
+                    self.log_event(
+                        "No Japan-location jobs left in the queue — run paused rather than claiming non-Japan postings.",
+                        level="info",
+                    )
+                    break
+
             queued.sort(
                 key=lambda j: (queue_priority_score(j), j.get("queuedAt") or ""),
                 reverse=True,

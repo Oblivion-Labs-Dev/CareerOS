@@ -6,6 +6,22 @@ exists so decision-worthy events don't need to interrupt the user overnight.
 
 ---
 
+## 2026-11-29 (night) — Japan-only run armed on Oracle VM
+
+**State**
+- Running on Oracle VM (`sutra-oracle`, `ubuntu@129.146.167.177`, `feat/japan-night-loop`), targeting Japan-only (`CAREEROS_TARGET_COUNTRY=japan`, `ALLOW_REAL_SUBMISSION=true`, `AA_HEADLESS=true`, `submittableBoardsOnly=true`).
+- Tmux sessions: `careeros-api` (`127.0.0.1:4000`, PID `2998726`), `careeros-nightloop` (`scripts/nightloop-sentinel.sh`, PID `3005429`).
+- Encrypted backup restored (`Backup 20261007T210931`, 710 entries, SQLite integrity `ok`; 2,821 existing US `QUEUED` rows preserved untouched and excluded at claim time in Japan mode).
+- Verified & added 9 Japan-active ATS boards to `default_company_config.json`: Greenhouse (`adyen`, `braze`, `celonis`, `fastly`, `mixpanel`, `zscaler`), Ashby (`vanta`), Lever (`woven-by-toyota`, `coupa`).
+- 30-day (`hours=720`, `roles=swe`, `mode=ats`) scrape completed: 4,781 total indexed; 5 Japan `QUEUED` jobs (4 submittable: Cursor, OpenAI, xAI ×2; 1 non-submittable: Kraken Tech).
+- Autopilot run `aprun_de802645-076b-4271-a974-dd8e8015d896` started `10:39:26 UTC` (`targetProcessCount=100`, `concurrency=1`, `submittableBoardsOnly=true`, `minMatchScore=60.0`).
+- Initial batch outcome: `Xai — Sr. Backend Engineer, Enterprise (Japan)` (match 65.6%) opened on Greenhouse via Playwright Chromium 159, filled contact info + resume + 4 dropdowns, and safely staged `NEEDS_REVIEW` on required subjective essay `"What Exceptional Work Have You Done?"`; `Cursor` (50%) and `OpenAI` (52%) staged `NEEDS_REVIEW` below the 60% match floor.
+
+**Configuration notes / missing optional env**
+- `GMAIL_APP_PASSWORD` and `GEMINI_API_KEY` are not configured in `~/CareerOS` on `sutra-oracle` (Greenhouse email security code auto-polling and LLM form-healing fallback are inactive without them).
+
+---
+
 ## 2026-11-05 (night) — stack restarted, Ashby radio fix, run + loop armed (in progress)
 
 **Wrong-answer defect fixed (top)**

@@ -24,6 +24,7 @@ import yaml
 
 from app.services.job_discover.location_filter import (
     US_STATES_ABBR,
+    is_target_location,
     is_us_location,
 )
 
@@ -254,7 +255,7 @@ async def scrape_linkedin_via_apify(
 
     results = await run_apify_actor(actor_id, input_data, token)
     jobs = [flatten_linkedin_job(item) for item in results]
-    return [j for j in jobs if is_us_location(j.get("location", ""))]
+    return [j for j in jobs if is_target_location(j.get("location", ""))]
 
 
 async def scrape_indeed_via_apify(
@@ -273,7 +274,7 @@ async def scrape_indeed_via_apify(
 
     results = await run_apify_actor(actor_id, input_data, token)
     jobs = [flatten_indeed_job(item) for item in results]
-    return [j for j in jobs if is_us_location(j.get("location", ""))]
+    return [j for j in jobs if is_target_location(j.get("location", ""))]
 
 
 async def scrape_via_apify(
@@ -389,7 +390,7 @@ async def scrape_company_linkedin_jobs(
     try:
         results = await run_apify_actor(actor_id, input_data, token, timeout_secs=600)
         jobs = [flatten_linkedin_job(item) for item in results]
-        return [j for j in jobs if is_us_location(j.get("location", ""))]
+        return [j for j in jobs if is_target_location(j.get("location", ""))]
     except Exception as e:
         import logging
         logging.getLogger("jobpilot").error(f"Company LinkedIn scrape failed: {e}")
