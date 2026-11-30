@@ -234,6 +234,23 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.facts > .levelsPay dd {
+  white-space: normal;
+}
+.levelsPay a {
+  color: var(--text-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.levelsPay a:hover,
+.levelsPay a:focus-visible {
+  text-decoration: underline;
+}
+.levelsPay small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+}
 
 .actions {
   display: flex;

@@ -7,6 +7,7 @@ import lab from "@/components/ui/lab-kpi-card.module.css";
 import type { AutopilotJobRow } from "./job-types";
 import { capCountdown, getJobReasonMeta, matchBand, relativeTime, statusView } from "./job-presentation";
 import styles from "./lab-application-card.module.css";
+import { LevelsFyiPay } from "./levels-fyi-pay";
 
 /** One accent per status family; the status label always names it too. */
 export function labAccentFor(statusKey: string): LabAccent {
@@ -112,6 +113,7 @@ export function LabJobSummary({ job, reason, actions }: { job: AutopilotJobRow; 
           ))}
         </dl>
       ) : null}
+      <dl className={styles.facts}><LevelsFyiPay job={job} /></dl>
       {actions ? <div className={styles.actions}>{actions}</div> : null}
     </section>
   );
