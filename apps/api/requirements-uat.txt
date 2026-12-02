@@ -1,3 +1,0 @@
-# Optional UAT layer. Does not replace the application's configured browser.
-camoufox==0.5.6
-playwright==1.61.0

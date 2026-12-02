@@ -1,95 +1,11 @@
 node_modules/
 dist/
-.next/
-.next-prod/
-out/
-.turbo/
-*.log
+data/
+.vite/
+.DS_Store
+*.db
+*.db-wal
+*.db-shm
 .env
 .env.local
-.env.*.local
-.env.e2e
-__pycache__/
-*.py[cod]
-.venv/
-venv/
-*.db
-*.sqlite3
-apps/api/data/
-# Scratch data directory for running Docker against a throwaway copy of the
-# database and browser profile instead of the live one (CAREEROS_DATA_DIR).
-apps/api/.docker-data/
-apps/extension/releases/
-apps/extension/db.json
-apps/extension/logs/
-.DS_Store
 coverage/
-playwright-report/
-test-results/
-.firefox-run/
-*.tsbuildinfo
-.pytest_cache/
-# Application Assistant — local browser profile and storage (secrets)
-apps/api/data/application_assistant/browser_profile/
-apps/api/data/application_assistant/traces/
-apps/api/data/application_assistant/screenshots/
-.repair-worktrees/
-logs/
-*.patch
-*.index
-apps/extension/e2e-reports/
-apps/api/test_start.py
-.claude/
-scratch/
-apps/web/public/resumes/test_*.pdf
-*.err
-apps/api/test_sample_resume.pdf
-check_robinhood.py
-find_good_jobs.py
-inspect_jobs.py
-monitor_autopilot.py
-test_diff.py
-apps/api/check_*.py
-apps/api/inspect_*.py
-apps/api/test_datadog_*.py
-apps/api/backfill_gmail_sources.py
-apps/api/call_get_status.py
-apps/api/debug_ui_dom.py
-apps/api/get_runner_logs.py
-apps/api/listen_events.py
-apps/api/pin_mistral_7b.py
-apps/api/reset_stale_locks.py
-apps/api/run_single_job_via_ui.py
-apps/api/run_ui_applications.py
-apps/api/stop_autopilot.py
-
-# Playwright session state (contains an auth cookie)
-apps/web/e2e/.auth/
-apps/web/.scratch/
-
-# Kiro scratch/diagnostic files (repo root)
-kiro_*
-
-# Private local UAT execution reports
-apps/api/data/uat/
-
-# Isolated UI acceptance-test build output
-apps/web/.next-uat/
-apps/web/.next-grid-uat/
-
-# Scratch output containing rendered personal resumes — never commit private resumes
-data/resume-tests/
-tmp/
-
-# Personal data: committed only inside backups/encrypted/ (scripts/backup_encrypted.py)
-data/profile/career.json
-data/profile/career.md
-data/candidate_answers_manifest.json
-data/autonomous_batch_results.json
-templates/
-apps/web/public/resumes/
-evals/resume/results/
-
-# Playwright test-run screenshots/artifacts (throwaway, like playwright-report/)
-apps/web/e2e/.artifacts/
-apps/web/e2e/screenshots/

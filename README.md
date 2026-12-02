@@ -1,124 +1,25 @@
-# CareerOS
+# Zapply
 
-CareerOS is an AI-powered career operating system. The first working module is **ApplyPilot** (formerly JobFill): a Chrome extension plus backend workflow for job application autofill, resume attachment, cover letter generation, application tracking, and self-learning field mapping.
+Unified TypeScript job-search, application automation, cold outreach, and career workspace refactored from CareerOS onto a clean `backend/` (NestJS + `node:sqlite`) + `frontend/` (React 19 + Vite) architecture.
 
-## Architecture
+## Highlights
+- **Clean-Slate Onboarding**: Starts with zero pre-loaded personal data; upload a PDF/DOCX/TXT resume to auto-extract experience, education, skills, and projects.
+- **SQLite WAL + Atomic Leases**: Native `node:sqlite` database at `data/zapply.db` with `application_claims` mutexes so concurrent runs never double-apply.
+- **Role-Shape Scorer & 3-Tier Dedup**: Deterministic role-family/skill/seniority matching, URL/fingerprint/fuzzy job deduplication, 3-strike freshness (`ACTIVE → POSSIBLY_CLOSED → CLOSED`), and Levels.fyi pay estimates.
+- **4-Gate Submission Safety (`FILLED != READY_TO_SUBMIT`)**: Cross-field consistency checks, provenance guards, visible CAPTCHA/password manual routing, `submitAttemptedAt` crash recovery, and immutable `SubmissionReceipt` records.
+- **Miscellaneous Workspace (`/misc`)**: Retains every extra CareerOS/Lunova tool cleanly behind one tab — Story Corpus, Evidence-Grounded Resume Tailor, Cover Letter Studio, Referrals CRM, Target Companies & Markets Radar, Interview Prep Checklist, and System Diagnostics.
 
-```
-CareerOS/
-  apps/
-    web/          Next.js dashboard
-    extension/    ApplyPilot Chrome MV3 extension
-    api/          FastAPI backend
-  packages/
-    career-core/  Domain types, Zod schemas, roadmap data
-    career-ui/    Career-specific React UI components
-  docs/
-```
-
-CareerOS is self-contained: it builds and runs without any other repository. Some of its code was migrated from the older Arsenal repo (see [docs/migration-from-arsenal.md](./docs/migration-from-arsenal.md)), but nothing depends on Arsenal any more.
-
-## Current priority: ApplyPilot MVP
-
-Phase 1 focuses on profile sync, resume storage, job extraction, autofill detection/execution, unknown-field learning, save application, and the basic dashboard.
-
-## Prerequisites
-
-- Node.js 20+
-- pnpm 9+ (setup enables via Corepack)
-- Python 3.11+
-
-## First-time setup
-
-**Windows**
-
-```bat
-git clone https://github.com/Oblivion-Labs-Dev/CareerOS.git CareerOS
-cd CareerOS
-setup.bat
-```
-
-**macOS / Linux**
-
+## Quick Start
 ```bash
-git clone https://github.com/Oblivion-Labs-Dev/CareerOS.git CareerOS
-cd CareerOS
-chmod +x setup.sh scripts/setup.sh
-./setup.sh
+# 1. Start Backend (http://localhost:3000, SQLite at data/zapply.db)
+npm --prefix backend run start:dev
+
+# 2. Start Frontend (http://localhost:5173)
+npm --prefix frontend run dev
 ```
 
-The setup script will:
-
-1. Check Node 20+, Python 3.11+, and pnpm
-2. Create `.env`, `apps/api/.env`, and `apps/web/.env.local`
-3. Run `pnpm install`
-4. Create `apps/api/.venv`, install Python deps, and install Playwright Chromium
-5. Build the Chrome extension
-6. Run API smoke tests
-
-Options (PowerShell): `.\scripts\setup.ps1 -SkipExtension`, `-SkipTests`
-
-Then start dev servers:
-
-```bat
-restart-dev.bat -Background
-```
-
-Or: `pnpm dev`
-
-## Local development (manual)
-
+Or run an isolated side-by-side instance:
 ```bash
-# From CareerOS/
-cp .env.example .env
-
-# Install JS dependencies
-pnpm install
-
-# Terminal 1 — API (port 4000)
-cd apps/api
-python -m venv .venv
-.venv\Scripts\activate   # Windows
-pip install -r requirements.txt
-pnpm dev
-
-# Terminal 2 — Web dashboard (port 5000)
-pnpm dev:web
-
-# Terminal 3 — Extension
-pnpm --filter @career-os/extension build
-# Load apps/extension/dist in chrome://extensions (Developer mode)
+PORT=3001 node backend/dist/main.js
+VITE_API_TARGET=http://localhost:3001 npm --prefix frontend run dev -- --port 5174 --strictPort
 ```
-
-### Verify
-
-| Check | Command / URL |
-|-------|----------------|
-| API health | `curl http://localhost:4000/health` |
-| Dashboard | http://localhost:5000/dashboard |
-| Roadmap | http://localhost:5000/roadmap |
-| Extension | Build output in `apps/extension/dist` |
-
-## Apps & packages
-
-| Package | Purpose |
-|---------|---------|
-| `@career-os/web` | CareerOS dashboard and roadmap command center |
-| `@career-os/extension` | ApplyPilot Chrome extension (MV3) |
-| `@career-os/api` | FastAPI REST backend |
-| `@career-os/core` | Shared schemas, types, roadmap definitions |
-| `@career-os/ui` | Reusable career UI components |
-
-## History: Arsenal
-
-CareerOS started out alongside the Arsenal repository and has since absorbed everything it used from it; it no longer depends on Arsenal in code, build, CI or setup. See [docs/migration-from-arsenal.md](./docs/migration-from-arsenal.md) for the migration log.
-
-## Documentation
-
-- [Architecture](./docs/architecture.md)
-- [Roadmap](./docs/roadmap.md)
-- [Migration from Arsenal](./docs/migration-from-arsenal.md)
-
-## License
-
-All rights reserved — Oblivion Labs. No open-source license has been chosen yet.

@@ -1,0 +1,17 @@
+export const PILOT_ROUTES = {
+  BASE: 'pilot',
+  RUNS: 'runs',
+  RUN_BY_ID: 'runs/:pilotRunId',
+  START_DRY_RUN: 'runs/dry-run',
+  START_LIVE_RUN: 'runs/live-run',
+  START_ASSISTED_FILL: 'runs/assisted-fill',
+  AUTOPILOT_STATUS: 'autopilot/status',
+  AUTOPILOT_LAUNCH: 'autopilot/launch',
+  AUTOPILOT_START: 'autopilot/start',
+  AUTOPILOT_PAUSE: 'autopilot/pause',
+  AUTOPILOT_RESUME: 'autopilot/resume',
+  AUTOPILOT_STOP: 'autopilot/stop',
+  AUTOPILOT_DAILY_CAMPAIGN: 'autopilot/daily-campaign',
+  PENDING_QUESTIONS: 'questions/pending',
+  ANSWER_GROUP: 'questions/answer',
+} as const;
