@@ -1,3 +1,5 @@
+import type { AgentProviderStatus } from '../../oracle/services/oracle.service';
+
 export type ReferralStatus = 'DRAFTED' | 'REQUESTED' | 'REFERRED' | 'INTERVIEW' | 'CLOSED';
 export type TargetCompanyTier = 'TIER_1' | 'TIER_2' | 'TIER_3';
 export type MarketRegionType = 'DOMESTIC' | 'INTERNATIONAL' | 'REMOTE';
@@ -151,5 +153,6 @@ export interface SystemDiagnosticsSnapshot {
     durationMs: number | null;
     errorMessage: string | null;
   }>;
+  agentProviders?: AgentProviderStatus;
   generatedAtUtc: string;
 }

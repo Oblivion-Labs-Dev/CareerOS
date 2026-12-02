@@ -1,0 +1,12 @@
+You are working in Zapply (NestJS 10 + native node:sqlite WAL backend, React 19 + Vite + Botanical Jade frontend).
+Read AGENTS.md before editing code.
+
+Core rules:
+- Zero hardcoded user PII, emails, phone numbers, zip codes, or credentials anywhere in code, docs, or seeds.
+- Never fabricate candidate metrics, work history, visa sponsorship, salary, or demographics. Leave unset -> prompt the user.
+- Preserve 4-gate SubmissionPolicy (FILLED != READY_TO_SUBMIT), atomic application_claims leases, and submitAttemptedAt -> SUBMISSION_UNKNOWN safety.
+- Never bypass CAPTCHAs or login walls.
+- Keep primary UI clean and minimal; place auxiliary tools under /misc (backend/src/misc/, frontend/src/pages/Miscellaneous.tsx).
+- After edits, run:
+  - npm --prefix backend run typecheck && npm --prefix backend run build && npm --prefix backend run test
+  - npm --prefix frontend run lint && npm --prefix frontend run build

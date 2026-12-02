@@ -830,6 +830,38 @@ function DiagnosticsPanel() {
         </div>
       </Card>
 
+      {diag.agentProviders && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Local Models & Agent CLI Detection</CardTitle>
+            <Badge variant="cyan">preferred: {diag.agentProviders.preferred}</Badge>
+          </CardHeader>
+          <div className="flex flex-wrap gap-2 text-xs">
+            <Badge variant={diag.agentProviders.ollama ? 'success' : 'default'}>
+              Ollama ({diag.agentProviders.ollamaModel}): {diag.agentProviders.ollama ? 'Ready' : 'Offline'}
+            </Badge>
+            <Badge variant={diag.agentProviders.claudeCli ? 'success' : 'default'}>
+              claude CLI: {diag.agentProviders.claudeCli ? 'Detected' : 'Not found'}
+            </Badge>
+            <Badge variant={diag.agentProviders.agyCli ? 'success' : 'default'}>
+              agy CLI: {diag.agentProviders.agyCli ? 'Detected' : 'Not found'}
+            </Badge>
+            <Badge variant={diag.agentProviders.codexCli ? 'success' : 'default'}>
+              codex CLI: {diag.agentProviders.codexCli ? 'Detected' : 'Not found'}
+            </Badge>
+            <Badge variant={diag.agentProviders.anthropic ? 'success' : 'default'}>
+              Anthropic API: {diag.agentProviders.anthropic ? 'Key set' : 'Unset'}
+            </Badge>
+            <Badge variant={diag.agentProviders.gemini ? 'success' : 'default'}>
+              Gemini API: {diag.agentProviders.gemini ? 'Key set' : 'Unset'}
+            </Badge>
+            <Badge variant={diag.agentProviders.openai ? 'success' : 'default'}>
+              OpenAI API: {diag.agentProviders.openai ? 'Key set' : 'Unset'}
+            </Badge>
+          </div>
+        </Card>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card>
           <CardHeader>

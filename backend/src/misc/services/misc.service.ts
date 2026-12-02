@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { DatabaseService } from '../../database/database.service';
+import { OracleService } from '../../oracle/services/oracle.service';
 import { PersonaService } from '../../persona/services/persona.service';
 import { ResumeParserService } from '../../persona/services/resume-parser.service';
 import {
@@ -40,6 +41,7 @@ export class MiscService {
     private readonly dbService: DatabaseService,
     @Optional() private readonly personaService?: PersonaService,
     @Optional() private readonly resumeParser?: ResumeParserService,
+    @Optional() private readonly oracleService?: OracleService,
   ) {}
 
   private resolveProfileId(explicit?: string): string {
@@ -466,7 +468,11 @@ export class MiscService {
   // ── Diagnostics & Lease Management ──────────────────────────────────────────
 
   getDiagnostics(): SystemDiagnosticsSnapshot {
-    return this.miscRepository.getDiagnosticsSnapshot();
+    const snap = this.miscRepository.getDiagnosticsSnapshot();
+    return {
+      ...snap,
+      agentProviders: this.oracleService?.getProviderStatus(),
+    };
   }
 
   releaseLease(claimKey: string): { released: boolean } {

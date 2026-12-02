@@ -52,11 +52,12 @@ describe('Clean Slate Zero-PII & Full Onboarding Lifecycle', () => {
     cleanupTestDb(dbService, dbPath);
   });
 
-  it('has ZERO hardcoded past-user PII or personal credentials across backend/src, frontend/src, docs, and README', () => {
+  it('has ZERO hardcoded past-user PII or personal credentials across backend/src, frontend/src, docs, agent guides, and README', () => {
     const scanDirs = [
       join(repoRoot, 'backend', 'src'),
       join(repoRoot, 'frontend', 'src'),
       join(repoRoot, 'docs'),
+      join(repoRoot, '.agent'),
     ];
     const hits: string[] = [];
 
@@ -71,10 +72,12 @@ describe('Clean Slate Zero-PII & Full Onboarding Lifecycle', () => {
       }
     }
 
-    const readmeLower = readFileSync(join(repoRoot, 'README.md'), 'utf8').toLowerCase();
-    for (const term of FORBIDDEN_PII_TERMS) {
-      if (readmeLower.includes(term)) {
-        hits.push(`README.md matched "${term}"`);
+    for (const rootFile of ['README.md', 'AGENTS.md', 'CLAUDE.md', '.cursorrules']) {
+      const lower = readFileSync(join(repoRoot, rootFile), 'utf8').toLowerCase();
+      for (const term of FORBIDDEN_PII_TERMS) {
+        if (lower.includes(term)) {
+          hits.push(`${rootFile} matched "${term}"`);
+        }
       }
     }
 

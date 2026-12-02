@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   ArrowRight,
+  Bot,
   CheckCircle2,
   FileText,
   KeyRound,
@@ -271,7 +272,7 @@ export function OnboardingWizard() {
     <div className="min-h-screen w-full flex items-center justify-center p-4 sm:p-8 relative z-20">
       <div className={cn('w-full max-w-2xl p-6 sm:p-8', isDark ? 'clay-panel-dark' : 'clay-panel')}>
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl clay-btn-primary flex items-center justify-center text-white shadow-md">
               <Zap size={20} />
@@ -306,6 +307,26 @@ export function OnboardingWizard() {
                 {step > n ? <CheckCircle2 size={14} /> : n}
               </span>
             ))}
+          </div>
+        </div>
+
+        {/* Agent + Local Model Recommendation */}
+        <div
+          className={cn(
+            'mb-6 rounded-2xl border px-4 py-3 flex items-start gap-3 text-xs',
+            isDark
+              ? 'bg-teal-500/10 border-teal-500/25 text-teal-100'
+              : 'bg-teal-50/80 border-teal-200 text-teal-950',
+          )}
+        >
+          <Bot size={16} className="text-teal-500 flex-shrink-0 mt-0.5" />
+          <div className="leading-relaxed">
+            <p className="font-semibold">
+              Recommended: Run Zapply inside an AI coding agent (Claude Code, Antigravity / AGY, Codex, or Cursor) or with local Ollama for better performance.
+            </p>
+            <p className={cn('mt-0.5', isDark ? 'text-teal-200/80' : 'text-teal-800')}>
+              Zapply automatically uses detected local models/CLIs (<code className="font-mono">ollama</code>, <code className="font-mono">claude</code>) to answer screening questions and ships <code className="font-mono">AGENTS.md</code>, <code className="font-mono">CLAUDE.md</code>, <code className="font-mono">.cursorrules</code>, and <code className="font-mono">.agent/workflows/</code> so your agent can resolve questions or fix ATS form issues directly.
+            </p>
           </div>
         </div>
 

@@ -29,21 +29,42 @@ RULES:
 - For multiple-choice / select / radio / combobox questions: pick the EXACT verbatim text of the single best matching provided option.
 - Do not include any thinking, reasoning, markdown, or commentary — ONLY the JSON object.`;
 
+export interface AgentProviderStatus {
+  preferred: string;
+  ollama: boolean;
+  ollamaUrl: string;
+  ollamaModel: string;
+  claudeCli: boolean;
+  agyCli: boolean;
+  codexCli: boolean;
+  anthropic: boolean;
+  gemini: boolean;
+  openai: boolean;
+}
+
 @Injectable()
 export class OracleService implements OnModuleInit {
   private readonly logger = new Logger(OracleService.name);
   private ollamaAvailable = false;
   private claudeCliAvailable = false;
+  private agyCliAvailable = false;
+  private codexCliAvailable = false;
 
   constructor(@Optional() private readonly settingsService?: SettingsService) {}
 
-  async onModuleInit() {
+  private hasCliBinary(bin: string): boolean {
     try {
-      execFileSync('which', ['claude'], { stdio: 'ignore' });
-      this.claudeCliAvailable = true;
+      execFileSync('which', [bin], { stdio: 'ignore' });
+      return true;
     } catch {
-      this.claudeCliAvailable = false;
+      return false;
     }
+  }
+
+  async onModuleInit() {
+    this.claudeCliAvailable = this.hasCliBinary('claude');
+    this.agyCliAvailable = this.hasCliBinary('agy');
+    this.codexCliAvailable = this.hasCliBinary('codex');
 
     const llm = this.getLlmConfig();
     try {
@@ -56,8 +77,24 @@ export class OracleService implements OnModuleInit {
     }
 
     this.logger.log(
-      `Oracle ready [preferred=${llm.provider}, ollama=${this.ollamaAvailable}, anthropic=${Boolean(llm.anthropicApiKey)}, gemini=${Boolean(llm.geminiApiKey)}, openai=${Boolean(llm.openaiApiKey)}, claudeCli=${this.claudeCliAvailable}]`,
+      `Oracle ready [preferred=${llm.provider}, ollama=${this.ollamaAvailable}, anthropic=${Boolean(llm.anthropicApiKey)}, gemini=${Boolean(llm.geminiApiKey)}, openai=${Boolean(llm.openaiApiKey)}, claudeCli=${this.claudeCliAvailable}, agyCli=${this.agyCliAvailable}, codexCli=${this.codexCliAvailable}]`,
     );
+  }
+
+  getProviderStatus(): AgentProviderStatus {
+    const llm = this.getLlmConfig();
+    return {
+      preferred: llm.provider,
+      ollama: this.ollamaAvailable,
+      ollamaUrl: llm.ollamaUrl,
+      ollamaModel: llm.ollamaModel,
+      claudeCli: this.claudeCliAvailable,
+      agyCli: this.agyCliAvailable,
+      codexCli: this.codexCliAvailable,
+      anthropic: Boolean(llm.anthropicApiKey),
+      gemini: Boolean(llm.geminiApiKey),
+      openai: Boolean(llm.openaiApiKey),
+    };
   }
 
   private getLlmConfig() {

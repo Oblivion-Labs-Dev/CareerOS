@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import {
   ArrowRight,
   Ban,
+  Bot,
   CalendarClock,
   CheckCircle2,
   ChevronDown,
@@ -1260,6 +1261,10 @@ export function Dashboard() {
   // Cutoff time: entries submitted before this are hidden; new ones after a batch appear automatically
   const [submittedClearedAt, setSubmittedClearedAt] = useState<Date | null>(null);
   const confirmResetRef = useRef<HTMLDivElement>(null);
+  const [agentTipDismissed, setAgentTipDismissed] = useState<boolean>(() => {
+    try { return localStorage.getItem('zapply-agent-tip-dismissed') === '1'; }
+    catch { return false; }
+  });
 
   useEffect(() => {
     if (!filterOpen) return;
@@ -1468,6 +1473,34 @@ export function Dashboard() {
           )
         }
       />
+
+      {!agentTipDismissed && (
+        <div
+          className={cn(
+            'mb-4 px-3.5 py-2.5 rounded-2xl border flex items-center justify-between gap-3 text-xs',
+            isDark
+              ? 'bg-teal-500/10 border-teal-500/20 text-teal-100'
+              : 'bg-teal-50/75 border-teal-200 text-teal-900',
+          )}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Bot size={14} className="text-teal-500 flex-shrink-0" />
+            <p className="truncate sm:whitespace-normal">
+              <strong>Agent Mode Ready:</strong> Run Zapply with Claude Code, Antigravity (AGY), Codex, or local Ollama so local models answer tough ATS questions and your agent can fix form issues via <code className="font-mono">AGENTS.md</code>.
+            </p>
+          </div>
+          <button
+            onClick={() => {
+              setAgentTipDismissed(true);
+              try { localStorage.setItem('zapply-agent-tip-dismissed', '1'); } catch { /* noop */ }
+            }}
+            className={cn('p-1 rounded-lg cursor-pointer flex-shrink-0', isDark ? 'text-teal-300 hover:bg-white/10' : 'text-teal-700 hover:bg-teal-100')}
+            title="Dismiss tip"
+          >
+            <X size={13} />
+          </button>
+        </div>
+      )}
 
       {/* Profile nudge — only show after profiles have loaded and genuinely none exists */}
       {!profilesLoading && !profileId && (

@@ -847,5 +847,17 @@ export interface SystemDiagnosticsSnapshot {
     durationMs: number | null;
     errorMessage: string | null;
   }>;
+  agentProviders?: {
+    preferred: string;
+    ollama: boolean;
+    ollamaUrl: string;
+    ollamaModel: string;
+    claudeCli: boolean;
+    agyCli: boolean;
+    codexCli: boolean;
+    anthropic: boolean;
+    gemini: boolean;
+    openai: boolean;
+  };
   generatedAtUtc: string;
 }
