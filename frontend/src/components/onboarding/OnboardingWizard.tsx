@@ -22,6 +22,8 @@ import {
 } from '../../api/hooks';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
+import { MultiSelect } from '../ui/MultiSelect';
+import { JOB_TITLE_OPTIONS, LOCATION_OPTIONS } from '../../lib/presets';
 import { useTheme } from '../../lib/theme';
 import { useToast } from '../../lib/toast';
 import { cn } from '../../lib/utils';
@@ -68,8 +70,8 @@ export function OnboardingWizard() {
     githubProfileUrl: '',
     personalWebsiteUrl: '',
     professionalSummary: '',
-    targetJobTitles: 'Software Engineer, Backend Engineer, Full Stack Engineer',
-    targetLocations: 'Remote',
+    targetJobTitles: [] as string[],
+    targetLocations: ['Remote'] as string[],
     minimumAnnualSalaryUsd: '',
     isOpenToRemote: true,
     yearsOfExperience: '',
@@ -109,7 +111,7 @@ export function OnboardingWizard() {
         personalWebsiteUrl: draft.personalWebsiteUrl || prev.personalWebsiteUrl,
         professionalSummary: draft.professionalSummary || prev.professionalSummary,
         targetJobTitles:
-          draft.targetJobTitles.length > 0 ? draft.targetJobTitles.join(', ') : prev.targetJobTitles,
+          draft.targetJobTitles.length > 0 ? draft.targetJobTitles : prev.targetJobTitles,
       }));
       toast({
         message: `Parsed resume: ${draft.workExperiences.length} roles · ${draft.skills.length} skills · ${draft.educationEntries.length} degrees`,
@@ -164,15 +166,9 @@ export function OnboardingWizard() {
         personalWebsiteUrl: form.personalWebsiteUrl.trim() || null,
         professionalSummary: form.professionalSummary.trim() || null,
         yearsOfExperience: form.yearsOfExperience ? Number(form.yearsOfExperience) : null,
-        targetJobTitles: form.targetJobTitles
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean),
+        targetJobTitles: form.targetJobTitles,
         targetSeniorityLevels: form.targetSeniorityLevels,
-        targetLocations: form.targetLocations
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean),
+        targetLocations: form.targetLocations,
         minimumAnnualSalaryUsd: Number(form.minimumAnnualSalaryUsd) || 0,
         isOpenToRemote: form.isOpenToRemote,
         preferredCompanySizes: [CompanySize.Startup, CompanySize.Midsize, CompanySize.Enterprise],
@@ -430,15 +426,19 @@ export function OnboardingWizard() {
               <Input label="Min Annual Salary (USD)" type="number" value={form.minimumAnnualSalaryUsd} onChange={(e) => setForm((p) => ({ ...p, minimumAnnualSalaryUsd: e.target.value }))} placeholder="Leave blank to ask per role" />
             </div>
 
-            <Input
-              label="Target Job Titles (comma-separated)"
+            <MultiSelect
+              label="Target Job Titles"
+              options={JOB_TITLE_OPTIONS}
               value={form.targetJobTitles}
-              onChange={(e) => setForm((p) => ({ ...p, targetJobTitles: e.target.value }))}
+              onChange={(next) => setForm((p) => ({ ...p, targetJobTitles: next }))}
+              placeholder="Select target roles or type your own…"
             />
-            <Input
-              label="Target Locations (comma-separated)"
+            <MultiSelect
+              label="Target Locations"
+              options={LOCATION_OPTIONS}
               value={form.targetLocations}
-              onChange={(e) => setForm((p) => ({ ...p, targetLocations: e.target.value }))}
+              onChange={(next) => setForm((p) => ({ ...p, targetLocations: next }))}
+              placeholder="Select cities/remote or type your own…"
             />
 
             <div>

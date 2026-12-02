@@ -10,6 +10,7 @@ import { LoadingSpinner, TopBar } from '../components/layout/Sidebar';
 import { Button } from '../components/ui/Button';
 import { Card, CardHeader, CardTitle } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
+import { MultiSelect } from '../components/ui/MultiSelect';
 import { useTC } from '../lib/tc';
 import { useToast } from '../lib/toast';
 import { cn } from '../lib/utils';
@@ -49,7 +50,7 @@ export function Settings() {
     appPassword: '',
   });
 
-  const [excludedCompaniesText, setExcludedCompaniesText] = useState('');
+  const [excludedCompanies, setExcludedCompanies] = useState<string[]>([]);
   const [targetSeniority, setTargetSeniority] = useState<SeniorityLevel[]>(['entry', 'mid']);
 
   useEffect(() => {
@@ -72,7 +73,7 @@ export function Settings() {
 
   useEffect(() => {
     if (profile) {
-      setExcludedCompaniesText((profile.excludedCompanies ?? []).join(', '));
+      setExcludedCompanies(profile.excludedCompanies ?? []);
       setTargetSeniority(profile.targetSeniorityLevels ?? ['entry', 'mid']);
     }
   }, [profile]);
@@ -114,10 +115,6 @@ export function Settings() {
 
   const handleSaveFilters = () => {
     if (!profile) return;
-    const excludedCompanies = excludedCompaniesText
-      .split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
     updateProfile.mutate(
       { excludedCompanies, targetSeniorityLevels: targetSeniority },
       {
@@ -266,11 +263,11 @@ export function Settings() {
               </div>
             </div>
 
-            <Input
-              label="Excluded Companies (comma-separated — skipped by Autopilot)"
-              value={excludedCompaniesText}
-              onChange={(e) => setExcludedCompaniesText(e.target.value)}
-              placeholder="e.g. Stripe, Google, Meta"
+            <MultiSelect
+              label="Excluded Companies (skipped by Autopilot)"
+              value={excludedCompanies}
+              onChange={setExcludedCompanies}
+              placeholder="Type any company name and press Enter to add…"
             />
             <div className="flex justify-end">
               <Button size="sm" loading={updateProfile.isPending} onClick={handleSaveFilters}>

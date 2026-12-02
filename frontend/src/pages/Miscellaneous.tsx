@@ -47,6 +47,8 @@ import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card, CardHeader, CardTitle } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
+import { MultiSelect } from '../components/ui/MultiSelect';
+import { LOCATION_OPTIONS, TECH_SKILL_OPTIONS } from '../lib/presets';
 import { useTC } from '../lib/tc';
 import { useToast } from '../lib/toast';
 import { cn, formatRelative } from '../lib/utils';
@@ -132,8 +134,8 @@ function StoryCorpusPanel({ profileId }: { profileId: string }) {
     situation: '',
     action: '',
     result: '',
-    metrics: '',
-    skills: '',
+    metrics: [] as string[],
+    skills: [] as string[],
   });
 
   const handleAdd = () => {
@@ -147,12 +149,12 @@ function StoryCorpusPanel({ profileId }: { profileId: string }) {
         situation: form.situation.trim(),
         action: form.action.trim(),
         result: form.result.trim(),
-        metrics: form.metrics.split(',').map((s) => s.trim()).filter(Boolean),
-        skills: form.skills.split(',').map((s) => s.trim()).filter(Boolean),
+        metrics: form.metrics,
+        skills: form.skills,
       },
       {
         onSuccess: () => {
-          setForm({ title: '', category: 'Distributed Systems', companyName: '', situation: '', action: '', result: '', metrics: '', skills: '' });
+          setForm({ title: '', category: 'Distributed Systems', companyName: '', situation: '', action: '', result: '', metrics: [], skills: [] });
           toast({ message: 'Saved story to corpus', variant: 'success' });
         },
       },
@@ -171,11 +173,22 @@ function StoryCorpusPanel({ profileId }: { profileId: string }) {
           <Input label="Story Title *" value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} placeholder="Reduced p99 ingestion latency by 42%" />
           <Input label="Category" value={form.category} onChange={(e) => setForm((p) => ({ ...p, category: e.target.value }))} placeholder="Backend / Reliability / Leadership" />
           <Input label="Company / Project" value={form.companyName} onChange={(e) => setForm((p) => ({ ...p, companyName: e.target.value }))} placeholder="Optional" />
-          <Input label="Metrics (comma-separated)" value={form.metrics} onChange={(e) => setForm((p) => ({ ...p, metrics: e.target.value }))} placeholder="42% p99 latency drop, 3x throughput" />
+          <MultiSelect
+            label="Quantified Metrics"
+            value={form.metrics}
+            onChange={(next) => setForm((p) => ({ ...p, metrics: next }))}
+            placeholder="Type a metric (e.g. 42% p99 latency drop) and press Enter…"
+          />
           <Input label="Situation" value={form.situation} onChange={(e) => setForm((p) => ({ ...p, situation: e.target.value }))} placeholder="Context or bottleneck..." />
           <Input label="Action" value={form.action} onChange={(e) => setForm((p) => ({ ...p, action: e.target.value }))} placeholder="What you designed and built..." />
           <Input label="Result" value={form.result} onChange={(e) => setForm((p) => ({ ...p, result: e.target.value }))} placeholder="Measurable outcome..." />
-          <Input label="Skills Used (comma-separated)" value={form.skills} onChange={(e) => setForm((p) => ({ ...p, skills: e.target.value }))} placeholder="Go, Kafka, PostgreSQL, Kubernetes" />
+          <MultiSelect
+            label="Skills Used"
+            options={TECH_SKILL_OPTIONS}
+            value={form.skills}
+            onChange={(next) => setForm((p) => ({ ...p, skills: next }))}
+            placeholder="Select skills or add custom…"
+          />
           <div className="sm:col-span-2 flex justify-end">
             <Button size="sm" disabled={!form.title.trim()} loading={createStory.isPending} onClick={handleAdd}>
               <Plus size={13} /> Add Story
@@ -545,7 +558,7 @@ function CompaniesMarketsPanel({ profileId }: { profileId: string }) {
   const [marketForm, setMarketForm] = useState({
     name: '',
     regionType: 'DOMESTIC' as MarketRegionType,
-    locations: '',
+    locations: [] as string[],
     maxPostingAgeDays: '30',
     visaNotes: '',
   });
@@ -670,7 +683,13 @@ function CompaniesMarketsPanel({ profileId }: { profileId: string }) {
               </div>
               <Input label="Max Posting Age (days)" type="number" value={marketForm.maxPostingAgeDays} onChange={(e) => setMarketForm((p) => ({ ...p, maxPostingAgeDays: e.target.value }))} />
             </div>
-            <Input label="Target Locations (comma-separated)" value={marketForm.locations} onChange={(e) => setMarketForm((p) => ({ ...p, locations: e.target.value }))} placeholder="Seattle, Austin, Remote" />
+            <MultiSelect
+              label="Target Locations"
+              options={LOCATION_OPTIONS}
+              value={marketForm.locations}
+              onChange={(next) => setMarketForm((p) => ({ ...p, locations: next }))}
+              placeholder="Select locations or type custom…"
+            />
             <Input label="Visa / Regional Notes" value={marketForm.visaNotes} onChange={(e) => setMarketForm((p) => ({ ...p, visaNotes: e.target.value }))} placeholder="Work auth / relocation notes..." />
             <div className="flex justify-end">
               <Button
@@ -682,11 +701,11 @@ function CompaniesMarketsPanel({ profileId }: { profileId: string }) {
                       candidateProfileId: profileId,
                       name: marketForm.name,
                       regionType: marketForm.regionType,
-                      locations: marketForm.locations.split(',').map((s) => s.trim()).filter(Boolean),
+                      locations: marketForm.locations,
                       maxPostingAgeDays: Number(marketForm.maxPostingAgeDays) || 30,
                       visaNotes: marketForm.visaNotes || null,
                     },
-                    { onSuccess: () => setMarketForm({ name: '', regionType: 'DOMESTIC', locations: '', maxPostingAgeDays: '30', visaNotes: '' }) },
+                    { onSuccess: () => setMarketForm({ name: '', regionType: 'DOMESTIC', locations: [], maxPostingAgeDays: '30', visaNotes: '' }) },
                   )
                 }
               >

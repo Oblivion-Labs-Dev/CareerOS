@@ -14,6 +14,8 @@ import { EmptyState, LoadingSpinner } from '../components/layout/Sidebar';
 import { Button } from '../components/ui/Button';
 import { Card, CardHeader, CardTitle } from '../components/ui/Card';
 import { Input } from '../components/ui/Input';
+import { MultiSelect } from '../components/ui/MultiSelect';
+import { JOB_TITLE_OPTIONS, LOCATION_OPTIONS, RESUME_TAG_OPTIONS, TECH_SKILL_OPTIONS } from '../lib/presets';
 import { Modal } from '../components/ui/Modal';
 import { Badge } from '../components/ui/Badge';
 import { cn, formatDate, formatMonthYear, formatRelative } from '../lib/utils';
@@ -150,8 +152,8 @@ function OverviewTab({ profile }: { profile: CandidateProfile }) {
     professionalSummary: profile.professionalSummary ?? '',
     minimumAnnualSalaryUsd: profile.minimumAnnualSalaryUsd > 0 ? String(profile.minimumAnnualSalaryUsd) : '',
     yearsOfExperience: profile.yearsOfExperience != null ? String(profile.yearsOfExperience) : '',
-    targetJobTitles: profile.targetJobTitles.join(', '),
-    targetLocations: profile.targetLocations.join(', '),
+    targetJobTitles: profile.targetJobTitles,
+    targetLocations: profile.targetLocations,
     isOpenToRemote: profile.isOpenToRemote,
     authorizedToWorkInUS: profile.workAuthorization?.authorizedToWorkInUS ?? null,
     requiresVisaSponsorship: profile.workAuthorization?.requiresVisaSponsorship ?? null,
@@ -160,7 +162,6 @@ function OverviewTab({ profile }: { profile: CandidateProfile }) {
   });
 
   const save = () => {
-    const splitCsv = (s: string) => s.split(',').map((v) => v.trim()).filter(Boolean);
     updateProfile.mutate(
       {
         firstName: form.firstName.trim(),
@@ -176,8 +177,8 @@ function OverviewTab({ profile }: { profile: CandidateProfile }) {
         professionalSummary: form.professionalSummary.trim() || null,
         minimumAnnualSalaryUsd: Number(form.minimumAnnualSalaryUsd) || 0,
         yearsOfExperience: form.yearsOfExperience.trim() ? Number(form.yearsOfExperience) : null,
-        targetJobTitles: splitCsv(form.targetJobTitles),
-        targetLocations: splitCsv(form.targetLocations),
+        targetJobTitles: form.targetJobTitles,
+        targetLocations: form.targetLocations,
         isOpenToRemote: form.isOpenToRemote,
         workAuthorization: {
           ...profile.workAuthorization,
@@ -218,8 +219,20 @@ function OverviewTab({ profile }: { profile: CandidateProfile }) {
             <Input label="GitHub" value={form.githubProfileUrl} onChange={(e) => setForm((p) => ({ ...p, githubProfileUrl: e.target.value }))} />
             <Input label="Portfolio / Website" value={form.personalWebsiteUrl} onChange={(e) => setForm((p) => ({ ...p, personalWebsiteUrl: e.target.value }))} />
             <Input label="Min Salary (USD)" type="number" value={form.minimumAnnualSalaryUsd} onChange={(e) => setForm((p) => ({ ...p, minimumAnnualSalaryUsd: e.target.value }))} placeholder="Leave blank to ask per role" />
-            <Input label="Target Job Titles (comma-separated)" value={form.targetJobTitles} onChange={(e) => setForm((p) => ({ ...p, targetJobTitles: e.target.value }))} />
-            <Input label="Target Locations (comma-separated)" value={form.targetLocations} onChange={(e) => setForm((p) => ({ ...p, targetLocations: e.target.value }))} placeholder="Remote, San Francisco, New York" />
+            <MultiSelect
+              label="Target Job Titles"
+              options={JOB_TITLE_OPTIONS}
+              value={form.targetJobTitles}
+              onChange={(next) => setForm((p) => ({ ...p, targetJobTitles: next }))}
+              placeholder="Select target roles or add custom…"
+            />
+            <MultiSelect
+              label="Target Locations"
+              options={LOCATION_OPTIONS}
+              value={form.targetLocations}
+              onChange={(next) => setForm((p) => ({ ...p, targetLocations: next }))}
+              placeholder="Select cities/remote or add custom…"
+            />
 
             <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
               <label className={cn('flex items-center gap-2 text-xs font-medium cursor-pointer', tc.t2)}>
@@ -346,7 +359,7 @@ function ResumesTab({ profileId }: { profileId: string }) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [label, setLabel] = useState('');
-  const [tags, setTags] = useState('');
+  const [tags, setTags] = useState<string[]>([]);
   const [isDefault, setIsDefault] = useState(false);
 
   const handleUpload = () => {
@@ -355,14 +368,14 @@ function ResumesTab({ profileId }: { profileId: string }) {
       {
         file: selectedFile,
         label: label.trim() || selectedFile.name.replace(/\.(pdf|docx?)$/i, ''),
-        tags: tags.split(',').map((s) => s.trim()).filter(Boolean),
+        tags,
         isDefault: isDefault || resumes.length === 0,
       },
       {
         onSuccess: () => {
           setSelectedFile(null);
           setLabel('');
-          setTags('');
+          setTags([]);
           setIsDefault(false);
           if (fileInputRef.current) fileInputRef.current.value = '';
         },
@@ -398,7 +411,13 @@ function ResumesTab({ profileId }: { profileId: string }) {
             />
           </div>
           <Input label="Variant Label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Backend Systems Resume" />
-          <Input label="Role / Domain Tags (comma-separated)" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="backend, distributed-systems, go" />
+          <MultiSelect
+            label="Role / Domain Tags"
+            options={RESUME_TAG_OPTIONS}
+            value={tags}
+            onChange={setTags}
+            placeholder="Select tags or type custom…"
+          />
           <div className="sm:col-span-2 flex items-center justify-between gap-3 pt-1">
             <label className={cn('flex items-center gap-2 text-xs cursor-pointer', tc.t3)}>
               <input
@@ -704,7 +723,7 @@ function ProjectsTab({ profileId }: { profileId: string }) {
   const deleteProject = useDeleteProject(profileId);
   const createProject = useCreateProject(profileId);
   const [showAdd, setShowAdd] = useState(false);
-  const [form, setForm] = useState({ projectName: '', description: '', techStack: '', projectUrl: '' });
+  const [form, setForm] = useState({ projectName: '', description: '', techStack: [] as string[], projectUrl: '' });
   const tc = useTC();
 
   if (isLoading) return <LoadingSpinner />;
@@ -743,11 +762,17 @@ function ProjectsTab({ profileId }: { profileId: string }) {
         <div className="space-y-4">
           <Input label="Project Name" value={form.projectName} onChange={(e) => setForm((p) => ({ ...p, projectName: e.target.value }))} />
           <Input label="Description" value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} />
-          <Input label="Tech Stack (comma-separated)" value={form.techStack} onChange={(e) => setForm((p) => ({ ...p, techStack: e.target.value }))} placeholder="React, TypeScript, NestJS" />
+          <MultiSelect
+            label="Tech Stack"
+            options={TECH_SKILL_OPTIONS}
+            value={form.techStack}
+            onChange={(next) => setForm((p) => ({ ...p, techStack: next }))}
+            placeholder="Select technologies or add custom…"
+          />
           <Input label="URL (optional)" value={form.projectUrl} onChange={(e) => setForm((p) => ({ ...p, projectUrl: e.target.value }))} />
           <div className="flex justify-end gap-2">
             <Button variant="secondary" size="sm" onClick={() => setShowAdd(false)}>Cancel</Button>
-            <Button size="sm" loading={createProject.isPending} onClick={() => createProject.mutate({ projectName: form.projectName, projectDescription: form.description, technologiesUsed: form.techStack.split(',').map((s) => s.trim()).filter(Boolean), projectUrl: form.projectUrl || null, repositoryUrl: null, startDateMonthYear: new Date().toISOString().substring(0, 7), endDateMonthYear: null, isCurrent: true } as any, { onSuccess: () => { setShowAdd(false); setForm({ projectName: '', description: '', techStack: '', projectUrl: '' }); } })}>
+            <Button size="sm" loading={createProject.isPending} onClick={() => createProject.mutate({ projectName: form.projectName, projectDescription: form.description, technologiesUsed: form.techStack, projectUrl: form.projectUrl || null, repositoryUrl: null, startDateMonthYear: new Date().toISOString().substring(0, 7), endDateMonthYear: null, isCurrent: true } as any, { onSuccess: () => { setShowAdd(false); setForm({ projectName: '', description: '', techStack: [], projectUrl: '' }); } })}>
               Add
             </Button>
           </div>
@@ -995,14 +1020,14 @@ function CreateProfileModal({ open, onClose }: { open: boolean; onClose: () => v
     firstName: '', lastName: '', emailAddress: '',
     locationCountryCode: 'US', locationCity: '',
     minimumAnnualSalaryUsd: '', isOpenToRemote: true,
-    targetJobTitles: 'Software Engineer',
+    targetJobTitles: [] as string[],
   });
 
   const save = () => {
     createProfile.mutate({
       ...form,
       minimumAnnualSalaryUsd: Number(form.minimumAnnualSalaryUsd) || 0,
-      targetJobTitles: form.targetJobTitles.split(',').map((s) => s.trim()),
+      targetJobTitles: form.targetJobTitles,
       targetLocations: [],
       preferredCompanySizes: [],
       targetWorkExperienceTypes: [],
@@ -1020,7 +1045,13 @@ function CreateProfileModal({ open, onClose }: { open: boolean; onClose: () => v
         </div>
         <Input label="Email" type="email" value={form.emailAddress} onChange={(e) => setForm((p) => ({ ...p, emailAddress: e.target.value }))} />
         <Input label="City" value={form.locationCity} onChange={(e) => setForm((p) => ({ ...p, locationCity: e.target.value }))} />
-        <Input label="Target Job Titles (comma-separated)" value={form.targetJobTitles} onChange={(e) => setForm((p) => ({ ...p, targetJobTitles: e.target.value }))} />
+        <MultiSelect
+          label="Target Job Titles"
+          options={JOB_TITLE_OPTIONS}
+          value={form.targetJobTitles}
+          onChange={(next) => setForm((p) => ({ ...p, targetJobTitles: next }))}
+          placeholder="Select target roles or type your own…"
+        />
         <Input label="Min Annual Salary (USD)" type="number" value={form.minimumAnnualSalaryUsd} onChange={(e) => setForm((p) => ({ ...p, minimumAnnualSalaryUsd: e.target.value }))} placeholder="Leave blank to ask per role" />
         <div className="flex justify-end gap-2">
           <Button variant="secondary" size="sm" onClick={onClose}>Cancel</Button>
