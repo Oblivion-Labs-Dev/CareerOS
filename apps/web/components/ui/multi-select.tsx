@@ -113,6 +113,7 @@ export function MultiSelect({
           ref={inputRef}
           type="text"
           name={name}
+          data-multiselect-input="true"
           aria-label={label || name || "Multi-select input"}
           value={query}
           onFocus={() => setOpen(true)}

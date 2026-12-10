@@ -131,6 +131,7 @@ html[data-material="matte"][data-theme="light"] .main {
   --text-strong: var(--clay-ink);
   --control-bg: var(--clay-well-bg);
   --control-border: var(--clay-well-edge);
+  --surface: var(--clay-well-bg);
   --accent: #14b8a6;
 }
 
@@ -302,8 +303,12 @@ html[data-material="matte"] :is(
 /* ── Tactile 2.5D clay buttons ───────────────────────────────────────────── */
 html[data-material="matte"] .btn-primary,
 html[data-material="matte"] .clay-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: linear-gradient(145deg, #14b8a6 0%, #0d9488 55%, #0f766e 100%);
-  color: #ffffff;
+  color: #ffffff !important;
+  text-decoration: none;
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 14px;
   box-shadow:
@@ -360,7 +365,7 @@ html[data-material="matte"][data-theme="light"] :is(.btn, .btn-secondary):hover:
 /* ── Recessed clay form controls & wells ─────────────────────────────────── */
 html[data-material="matte"] :is(
   .input,
-  input[type="text"],
+  input[type="text"]:not([data-multiselect-input="true"]),
   input[type="email"],
   input[type="url"],
   input[type="search"],
@@ -374,6 +379,16 @@ html[data-material="matte"] :is(
   border-radius: 14px;
   box-shadow: var(--clay-well-shadow);
   color: var(--clay-ink);
+}
+
+html[data-material="matte"] input[data-multiselect-input="true"],
+html[data-material="matte"][data-theme="light"] input[data-multiselect-input="true"],
+html[data-material="matte"][data-theme="dark"] input[data-multiselect-input="true"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--clay-ink) !important;
 }
 
 .clay-well {
