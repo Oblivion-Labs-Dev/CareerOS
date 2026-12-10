@@ -139,6 +139,21 @@ html[data-material="matte"][data-theme="light"] .main {
   --accent: #0d9488;
 }
 
+html[data-material="matte"] :is(
+  .main h1,
+  .main .page-title,
+  .main .cos-page-header h1,
+  .main .aa-page-header h1,
+  .main .workflow-hero h1,
+  .main .toc-hero h1,
+  .landing-title,
+  .landing-section-title
+) {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
 /* ── Chrome: frosted glass sidebar, mobile bar & topbar ──────────────────── */
 html[data-material="matte"] header.app-topbar {
   background: var(--matte-chrome);
@@ -158,6 +173,10 @@ html[data-material="matte"] .app-topbar-search {
 }
 
 html[data-material="matte"] aside.sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
   background: var(--matte-chrome);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
