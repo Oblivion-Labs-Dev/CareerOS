@@ -17,7 +17,16 @@
 .rail :global(.nav-link.active)::before { content:""; position:absolute; width:3px; height:20px; left:-2px; border-radius:4px; background:var(--accent); box-shadow:0 0 12px color-mix(in srgb,var(--accent) 40%,transparent); }
 .rail :global(.nav-link.active) :global(.nav-icon) { background:var(--accent); color:var(--card); box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 22%,transparent); }
 .rail :global(.nav-link-count) { font-size:9px; padding:3px 7px; border:1px solid var(--border); border-radius:7px; background:var(--card); color:var(--muted); }
-.bottom { flex-shrink:0; padding-top:12px; }
+.bottom { flex-shrink:0; padding-top:12px; display:flex; flex-direction:column; gap:10px; }
+.engineCard { display:flex; align-items:center; gap:10px; padding:10px 11px; border-radius:14px; border:1px solid var(--matte-edge, var(--border)); background:color-mix(in srgb, var(--accent, #14b8a6) 6%, var(--card)); text-decoration:none; transition:background .18s ease, border-color .18s ease, transform .18s ease; }
+.engineCard:hover { background:color-mix(in srgb, var(--accent, #14b8a6) 12%, var(--card)); border-color:color-mix(in srgb, var(--accent, #14b8a6) 35%, var(--border)); transform:translateY(-1px); }
+.engineDot { width:9px; height:9px; border-radius:999px; flex-shrink:0; background:var(--muted); }
+.engineDotLive { background:#34d399; box-shadow:0 0 8px rgba(52,211,153,.7); }
+.engineDotWarn { background:#f59e0b; }
+.engineCopy { flex:1; min-width:0; }
+.engineTitle { margin:0; font-size:11.5px; font-weight:700; line-height:1.2; color:var(--text-strong, var(--text)); }
+.engineSub { margin:2px 0 0; font-size:10px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.engineChevron { font-size:13px; color:var(--muted); flex-shrink:0; }
 .archived { border:1px solid var(--border); border-radius:12px; background:color-mix(in srgb,var(--muted) 3%,var(--card)); overflow:hidden; }
 .archived summary { list-style:none; cursor:pointer; display:flex; gap:8px; align-items:center; padding:13px 11px; font-size:11px; color:var(--muted); user-select:none; }
 .archived summary::-webkit-details-marker { display:none; }

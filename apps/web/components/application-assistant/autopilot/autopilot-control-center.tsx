@@ -22,6 +22,9 @@ import { AutopilotApplicationsView } from "./autopilot-applications-view";
 import styles from "./control-center.module.css";
 import { NightBatchCard, type NightBatchConfig } from "./night-batch-card";
 import { LastUpdatePanel } from "./last-update-panel";
+import { DashboardHeroHeader } from "./dashboard-hero-header";
+import { AutopilotStudioRow } from "./autopilot-studio-row";
+import { UnblockQuestionsBanner } from "./unblock-questions-banner";
 import { LabKpiCard } from "@/components/ui/lab-kpi-card";
 import labStyles from "@/components/ui/lab-kpi-card.module.css";
 import { ProgressProvider } from "@/components/career-progress/progress-provider";
@@ -463,14 +466,32 @@ export function AutopilotControlCenter({
   return (
     <div className={styles.page}>
       <h1 className={styles.accessibleTitle}>Autopilot</h1>
+      <DashboardHeroHeader reviewCount={statsLoading ? undefined : needsReviewCount} />
 
       {controlError && <div className={styles.empty}>{controlError}</div>}
+
+      <AutopilotStudioRow
+        isLive={isLive}
+        opState={opState}
+        statusCounts={statusCounts}
+        jobs={jobs}
+        submittedToday={today.submitted}
+        liveJob={liveJob}
+      />
 
       {overview}
       <ProgressProvider>
         <ApplicationAnalytics chartOnly />
       </ProgressProvider>
       {batchRow}
+
+      <UnblockQuestionsBanner
+        groups={readiness?.questions?.groups ?? []}
+        onAnswered={() => {
+          loadReadiness();
+          void loadJobs();
+        }}
+      />
 
       <div id="application-workspace">
         <AutopilotApplicationsView

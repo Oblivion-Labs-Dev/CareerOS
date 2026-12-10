@@ -27,6 +27,7 @@ import stackStyles from "./stacked-application-group.module.css";
 import { QuickAddJobPanel } from "./quick-add-job-panel";
 import { CompanyFilterDropdown } from "./company-filter-dropdown";
 import { TitleFilterDropdown } from "./title-filter-dropdown";
+import { KanbanBoardView } from "./kanban-board-view";
 import styles from "./control-center.module.css";
 import gridStyles from "./application-grid.module.css";
 
@@ -70,7 +71,7 @@ export function AutopilotApplicationsView({
   const showReasonFilter = REASON_FILTER_TABS.includes(filter);
   const activeReason = showReasonFilter ? reasonFilter : "";
   const isPostProcessingTab = REASON_FILTER_TABS.includes(filter) || filter === "manual" || filter === "review" || filter === "ineligible" || filter === "failed" || filter === "skipped" || filter === "unverified";
-  const [viewMode, setViewMode] = useSessionState<"stacked" | "grid">("applications-view-mode", isPostProcessingTab ? "stacked" : "grid");
+  const [viewMode, setViewMode] = useSessionState<"stacked" | "grid" | "board">("applications-view-mode", isPostProcessingTab ? "stacked" : "grid");
   // Which bulk requeue is awaiting confirmation, if any. Held as state rather
   // than using window.confirm so the warning can say exactly what is about to
   // happen and how many rows it touches.
@@ -490,8 +491,8 @@ export function AutopilotApplicationsView({
           ))}
         </select>
 
-        {isPostProcessingTab && (
-          <div className={stackStyles.viewModeToggle} role="radiogroup" aria-label="Card view mode">
+        <div className={stackStyles.viewModeToggle} role="radiogroup" aria-label="Card view mode">
+          {isPostProcessingTab && (
             <button
               type="button"
               className={`${stackStyles.toggleBtn} ${viewMode === "stacked" ? stackStyles.toggleBtnActive : ""}`}
@@ -500,16 +501,24 @@ export function AutopilotApplicationsView({
             >
               🗂️ Stacked ({reasonGroups.length})
             </button>
-            <button
-              type="button"
-              className={`${stackStyles.toggleBtn} ${viewMode === "grid" ? stackStyles.toggleBtnActive : ""}`}
-              onClick={() => setViewMode("grid")}
-              title="Show applications in a flat grid"
-            >
-              ⊞ Grid
-            </button>
-          </div>
-        )}
+          )}
+          <button
+            type="button"
+            className={`${stackStyles.toggleBtn} ${viewMode === "grid" || (!isPostProcessingTab && viewMode === "stacked") ? stackStyles.toggleBtnActive : ""}`}
+            onClick={() => setViewMode("grid")}
+            title="Show applications in a flat grid"
+          >
+            ⊞ Grid
+          </button>
+          <button
+            type="button"
+            className={`${stackStyles.toggleBtn} ${viewMode === "board" ? stackStyles.toggleBtnActive : ""}`}
+            onClick={() => setViewMode("board")}
+            title="Show applications in a 4-column Kanban board"
+          >
+            ▥ Board
+          </button>
+        </div>
 
         {(() => {
           if (!(filter === "review" || filter === "failed" || filter === "manual" || filter === "skipped" || filter === "ineligible")) {
@@ -602,6 +611,11 @@ export function AutopilotApplicationsView({
 
       {loading ? (
         <WorkspaceLoading label="Loading applications…" shape="grid" rows={6} />
+      ) : viewMode === "board" ? (
+        <KanbanBoardView
+          jobs={filter === "all" && allJobs.length > 0 ? allJobs : visible}
+          onDetails={openDetails}
+        />
       ) : visible.length === 0 ? (
         <div className={styles.empty}>No applications match this filter.</div>
       ) : isPostProcessingTab && viewMode === "stacked" ? (

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { ThemeProvider } from "next-themes";
 import { BackendStatusInit } from "@/lib/backend-status-store";
+import { ToastProvider } from "@/components/ui/toast";
 import { useAtmosphere } from "@/hooks/use-atmosphere";
 
 function AtmosphereSync() {
@@ -22,9 +23,11 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 
   return (
     <ThemeProvider attribute="data-theme" defaultTheme="dark" enableSystem>
-      <BackendStatusInit />
-      <AtmosphereSync />
-      {children}
+      <ToastProvider>
+        <BackendStatusInit />
+        <AtmosphereSync />
+        {children}
+      </ToastProvider>
     </ThemeProvider>
   );
 }

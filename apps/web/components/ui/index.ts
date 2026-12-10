@@ -25,3 +25,9 @@ export type { CompanyAvatarProps } from "./company-avatar";
 
 export { MultiSelect } from "./multi-select";
 export type { MultiSelectProps } from "./multi-select";
+
+export { Modal } from "./modal";
+export type { ModalProps } from "./modal";
+
+export { ToastProvider, useToast } from "./toast";
+export type { ToastOptions, ToastVariant } from "./toast";

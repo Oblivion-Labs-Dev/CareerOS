@@ -192,6 +192,34 @@ export function AppSidebar() {
         </nav>
 
         <div className={styles.bottom}>
+          <Link
+            href="/applications"
+            className={styles.engineCard}
+            onClick={() => setMobileOpen(false)}
+            title="Open Autopilot Control Center"
+          >
+            <span
+              className={`${styles.engineDot} ${
+                backendOnline === true
+                  ? styles.engineDotLive
+                  : backendOnline === false
+                    ? styles.engineDotWarn
+                    : ""
+              }`}
+              aria-hidden="true"
+            />
+            <div className={styles.engineCopy}>
+              <p className={styles.engineTitle}>
+                {backendOnline === false ? "Backend Offline" : "Autopilot Ready"}
+              </p>
+              <p className={styles.engineSub}>
+                {loaded
+                  ? `${counts.applicationAssistant.toLocaleString()} active · ${counts.reviewCenter.toLocaleString()} review`
+                  : "Click to configure"}
+              </p>
+            </div>
+            <span className={styles.engineChevron} aria-hidden="true">›</span>
+          </Link>
           {NAV_GROUPS.some(group => group.items.some(item => item.enabled === false)) && <details className={styles.archived}>
             <summary><span className={styles.archiveIcon} aria-hidden="true">◫</span><span>Disabled pages</span><span className={styles.archiveCount}>{NAV_GROUPS.flatMap(group => group.items).filter(item => item.enabled === false).length}</span><span className={styles.chevron} aria-hidden="true">⌄</span></summary>
             <div className={styles.archiveList}>

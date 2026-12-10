@@ -8,6 +8,7 @@ import { NAV_GROUPS } from "@/lib/nav-config";
 import { CareerIcon } from "@/components/ui/career-icon";
 import { useBackendStatus } from "@/hooks/use-backend-status";
 import { ThemeMorphButton } from "@/components/ui/theme-morph-button";
+import { ProfileDrawer } from "@/components/layout/profile-drawer";
 import { useAtmosphere } from "@/hooks/use-atmosphere";
 
 const DIRECT_ACTIONS = [
@@ -23,6 +24,7 @@ export function AppTopbar() {
   const router = useRouter();
   const backendOnline = useBackendStatus();
   const [atmosphere, setAtmosphere] = useAtmosphere();
+  const [profileDrawerOpen, setProfileDrawerOpen] = useState(false);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -170,9 +172,18 @@ export function AppTopbar() {
           <Link className="app-topbar-icon-button" href="/applications?tab=review" aria-label="Open Review Center">
             <CareerIcon name="bell" size={18} />
           </Link>
-          <Link className="app-topbar-avatar" href="/profile" aria-label="Open your profile">C</Link>
+          <button
+            type="button"
+            className="app-topbar-avatar clay-btn-primary"
+            aria-label="Open profile drawer"
+            title="Candidate Profile"
+            onClick={() => setProfileDrawerOpen(true)}
+          >
+            C
+          </button>
         </div>
       </header>
+      <ProfileDrawer open={profileDrawerOpen} onClose={() => setProfileDrawerOpen(false)} />
 
       {open ? (
         <div className="command-layer" role="presentation" onMouseDown={(event) => {

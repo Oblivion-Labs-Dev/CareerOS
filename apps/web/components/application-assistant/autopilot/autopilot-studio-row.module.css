@@ -1,0 +1,166 @@
+.row {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 960px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel {
+  padding: 1.2rem 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.mascot {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 1),
+    0 8px 18px rgba(13, 148, 136, 0.18);
+}
+
+.mascotImg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.topCopy {
+  flex: 1;
+  min-width: 0;
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+  font-family: var(--font-display);
+  color: var(--clay-ink, var(--text));
+}
+
+.panelSub {
+  margin: 0.15rem 0 0;
+  font-size: 0.72rem;
+  color: var(--muted, #64748b);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  border: 1px solid var(--matte-edge, var(--border));
+  background: var(--clay-well-bg, var(--control-bg));
+  color: var(--clay-ink, var(--text));
+  white-space: nowrap;
+}
+
+.pillLive {
+  border-color: rgba(52, 211, 153, 0.4);
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+}
+
+.pillDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--matte-edge, var(--border));
+  background: var(--clay-well-bg, var(--control-bg));
+}
+
+.stripCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.65rem 0.4rem;
+  border-right: 1px solid var(--matte-edge, var(--border));
+}
+
+.stripCell:last-child {
+  border-right: none;
+}
+
+.stripVal {
+  font-size: 1rem;
+  font-weight: 800;
+  font-family: var(--font-figure, monospace);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.stripLbl {
+  margin-top: 0.2rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--muted, #64748b);
+}
+
+.stripFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.74rem;
+  color: var(--muted, #64748b);
+}
+
+.heatmapGrid {
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  gap: 0.3rem;
+}
+
+.heatCell {
+  aspect-ratio: 1;
+  border-radius: 5px;
+  border: 1px solid var(--matte-edge, var(--border));
+  background: var(--clay-well-bg, var(--control-bg));
+}
+
+.heatLow {
+  background: rgba(20, 184, 166, 0.28);
+  border-color: rgba(20, 184, 166, 0.35);
+}
+
+.heatMed {
+  background: rgba(20, 184, 166, 0.56);
+  border-color: rgba(20, 184, 166, 0.6);
+}
+
+.heatHigh {
+  background: #14b8a6;
+  border-color: #2dd4bf;
+  box-shadow: 0 0 8px rgba(20, 184, 166, 0.35);
+}
