@@ -19,3 +19,9 @@ export type { InputProps, SearchInputProps, SelectProps, TextareaProps } from ".
 
 export { Badge, EmptyState, Skeleton, SkeletonText, Tabs } from "./feedback";
 export type { BadgeProps, EmptyStateProps, SkeletonProps, StatusTone, TabItem } from "./feedback";
+
+export { CompanyAvatar } from "./company-avatar";
+export type { CompanyAvatarProps } from "./company-avatar";
+
+export { MultiSelect } from "./multi-select";
+export type { MultiSelectProps } from "./multi-select";

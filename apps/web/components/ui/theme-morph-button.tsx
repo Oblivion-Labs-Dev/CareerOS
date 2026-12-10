@@ -68,8 +68,8 @@ export function ThemeMorphButton() {
       onClick={handleToggle}
       className={`relative flex items-center justify-center w-9 h-9 rounded-xl border transition-all duration-300 cursor-pointer overflow-hidden group active:scale-95 ${
         isLight
-          ? "bg-amber-500/10 border-amber-500/30 text-amber-600 hover:bg-amber-500/20 hover:border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.2)]"
-          : "bg-[#2ee8c9]/10 border-[#2ee8c9]/30 text-[#2ee8c9] hover:bg-[#2ee8c9]/20 hover:border-[#2ee8c9]/50 shadow-[0_0_15px_rgba(46,232,201,0.25)]"
+          ? "bg-teal-500/10 border-teal-500/30 text-teal-700 hover:bg-teal-500/20 hover:border-teal-500/50 shadow-[0_0_15px_rgba(13,148,136,0.2)]"
+          : "bg-[#14b8a6]/10 border-[#14b8a6]/30 text-[#2dd4bf] hover:bg-[#14b8a6]/20 hover:border-[#14b8a6]/50 shadow-[0_0_15px_rgba(20,184,166,0.25)]"
       }`}
       aria-label={isLight ? "Switch to Dark Mode" : "Switch to Light Mode"}
       title={isLight ? "Switch to Dark Mode" : "Switch to Light Mode"}
@@ -111,7 +111,7 @@ export function ThemeMorphButton() {
           strokeLinejoin="round"
           className={`w-4 h-4 absolute inset-0 transition-all duration-500 ${
             !isLight
-              ? "opacity-100 rotate-0 scale-100 text-[#2ee8c9]"
+              ? "opacity-100 rotate-0 scale-100 text-[#2dd4bf]"
               : "opacity-0 rotate-90 scale-50 pointer-events-none"
           }`}
         >
@@ -124,7 +124,7 @@ export function ThemeMorphButton() {
       {/* Subtle Glow Ring on Hover */}
       <span
         className={`absolute inset-0 rounded-xl transition-opacity duration-300 opacity-0 group-hover:opacity-100 pointer-events-none ${
-          isLight ? "bg-amber-400/10" : "bg-[#2ee8c9]/10"
+          isLight ? "bg-teal-400/10" : "bg-[#14b8a6]/10"
         }`}
       />
     </button>

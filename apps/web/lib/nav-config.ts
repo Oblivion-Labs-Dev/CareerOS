@@ -30,6 +30,7 @@ export const VISIBLE_NAV_HREFS = [
   "/analytics",
   "/profile",
   "/intelligence/answers",
+  "/misc",
   "/settings",
 ] as const;
 
@@ -90,6 +91,7 @@ export const ALL_NAV_GROUPS: NavGroup[] = [
   {
     label: "System",
     items: [
+      { href: "/misc", label: "Miscellaneous", icon: "misc", emoji: "🧰", requiresBackend: true, enabled: true },
       { href: "/settings", label: "Settings", icon: "settings", enabled: false },
       { href: "/roadmap", label: "Roadmap", icon: "roadmap", enabled: false },
     ],
@@ -101,26 +103,32 @@ export const ALL_NAV_GROUPS: NavGroup[] = [
  * repo) but are unclickable — see `app-sidebar.tsx`'s handling of this flag. */
 export const FULL_NAV_GROUPS: NavGroup[] = [
   {
-    label: "Main",
+    label: "Workspace",
     items: [
       { href: "/applications", label: "Autopilot", icon: "applypilot", requiresBackend: true, enabled: true },
-      { href: "/applications?tab=inbox", label: "Inbox", icon: "applications", requiresBackend: true, enabled: false },
-      { href: "/applications?tab=pipeline", label: "Pipeline", icon: "applications", requiresBackend: true, enabled: false },
       { href: "/jobs/markets", label: "Markets", icon: "radar", requiresBackend: true, enabled: true },
       { href: "/japan", label: "Japan Playbook", icon: "radar", emoji: "🇯🇵", requiresBackend: true, enabled: true },
-      { href: "/diagnostic", label: "Diagnostic", icon: "insights", requiresBackend: true, enabled: true },
+      { href: "/applications?tab=inbox", label: "Inbox", icon: "applications", requiresBackend: true, enabled: false },
+      { href: "/applications?tab=pipeline", label: "Pipeline", icon: "applications", requiresBackend: true, enabled: false },
       { href: "/applications?tab=tracker", label: "All Applications", icon: "applications", requiresBackend: true, enabled: false },
       { href: "/applications?tab=review", label: "Review Center", icon: "review", requiresBackend: true, enabled: false },
+    ],
+  },
+  {
+    label: "Automation",
+    items: [
+      { href: "/intelligence/answers", label: "Answer Bank", icon: "answers", requiresBackend: true, enabled: true },
+      { href: "/diagnostic", label: "Diagnostic", icon: "insights", requiresBackend: true, enabled: true },
       { href: "/analytics", label: "Analytics", icon: "insights", requiresBackend: true, enabled: false },
     ],
   },
   {
-    label: "Tools",
+    label: "System",
     items: [
       { href: "/profile", label: "Resume & Profile", icon: "profile", requiresBackend: true, enabled: true },
+      { href: "/misc", label: "Miscellaneous", icon: "misc", requiresBackend: true, enabled: true },
       { href: "/settings", label: "Settings", icon: "settings", enabled: true },
       { href: "/resume-corpus", label: "Resume Intelligence", icon: "evidence", requiresBackend: true, enabled: false },
-      { href: "/intelligence/answers", label: "AI Answers", icon: "answers", requiresBackend: true, enabled: false },
       { href: "/networking", label: "Networking", icon: "relationships", requiresBackend: true, enabled: false },
       { href: "/dev/dummy-job", label: "Dummy Job Test Bed", icon: "evidence", requiresBackend: true, enabled: false },
       { href: "/settings?section=integrations", label: "Integrations", icon: "integrations", enabled: false },

@@ -16,6 +16,7 @@ from app.services.job_discover.sources.arbeitnow import ArbeitnowSource
 from app.services.job_discover.sources.ashby import AshbySource
 from app.services.job_discover.sources.base import JobSourceAdapter, NormalizedJob, SourceHealth, SourceRole
 from app.services.job_discover.sources.bigtech import BigTechSourceAdapter
+from app.services.job_discover.sources.breezy import BreezySource
 from app.services.job_discover.sources.github_feed import GitHubFeedSource
 from app.services.job_discover.sources.google_cse import GoogleCseJobSource
 from app.services.job_discover.sources.greenhouse import GreenhouseSource
@@ -26,11 +27,14 @@ from app.services.job_discover.sources.fantasticjobs import FantasticJobsSource
 from app.services.job_discover.sources.theirstack import TheirStackSource
 from app.services.job_discover.sources.icims import ICIMSSource
 from app.services.job_discover.sources.indeed import IndeedSource
+from app.services.job_discover.sources.jazzhr import JazzHRSource
 from app.services.job_discover.sources.jobicy import JobicySource
+from app.services.job_discover.sources.jobvite import JobviteSource
 from app.services.job_discover.sources.lever import LeverSource
 from app.services.job_discover.sources.linkedin import LinkedInSource
 from app.services.job_discover.sources.oracle import OracleSource
 from app.services.job_discover.sources.personio import PersonioSource
+from app.services.job_discover.sources.pinpoint import PinpointSource
 from app.services.job_discover.sources.playwright_fallback import PlaywrightCareerPageSource
 from app.services.job_discover.sources.recruitee import RecruiteeSource
 from app.services.job_discover.sources.remoteok import RemoteOKSource
@@ -62,6 +66,10 @@ class JobAggregationService:
             ICIMSSource(),
             RecruiteeSource(),
             PersonioSource(),
+            BreezySource(),
+            JazzHRSource(),
+            JobviteSource(),
+            PinpointSource(),
             # Direct Authoritative Employer APIs (Priority 100)
             BigTechSourceAdapter(),
             # Curated High-Yield Public APIs (Priority 80)

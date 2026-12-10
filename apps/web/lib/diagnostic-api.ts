@@ -8,10 +8,25 @@ export interface DiagnosticService {
   updatedAt: string;
 }
 
+export interface AgentProviderStatus {
+  preferred: string;
+  ollama: boolean;
+  ollamaUrl: string;
+  ollamaModel: string;
+  claudeCli: boolean;
+  agyCli: boolean;
+  codexCli: boolean;
+  gemini: boolean;
+  anthropic: boolean;
+  openai: boolean;
+  openrouter: boolean;
+}
+
 export interface SystemHealthData {
   overallStatus: "Healthy" | "Degraded" | "Down";
   updatedAt: string;
   services: DiagnosticService[];
+  agentProviders?: AgentProviderStatus;
 }
 
 export interface AutopilotMetricsData {
@@ -231,4 +246,8 @@ export interface OutcomesReport {
 /** `period` is a number plus "h" or "d", up to 30 days (e.g. "12h", "7d", "30d"). */
 export async function fetchOutcomesReport(period = "12h"): Promise<OutcomesReport> {
   return diagnosticFetch<OutcomesReport>(`/outcomes?period=${encodeURIComponent(period)}`);
+}
+
+export async function fetchAgentProviders(): Promise<AgentProviderStatus> {
+  return diagnosticFetch<AgentProviderStatus>("/agent-providers");
 }

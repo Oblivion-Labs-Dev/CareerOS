@@ -157,7 +157,23 @@ def get_source_priority(job: dict[str, Any]) -> int:
         return SOURCE_QUALITY_TIERS[s_type]
 
     s_name = str(job.get("source") or "").lower()
-    if any(k in s_name for k in ("greenhouse", "lever", "ashby", "workday", "smartrecruiters", "workable", "oracle", "icims")):
+    if any(
+        k in s_name
+        for k in (
+            "greenhouse",
+            "lever",
+            "ashby",
+            "workday",
+            "smartrecruiters",
+            "workable",
+            "oracle",
+            "icims",
+            "breezy",
+            "jazzhr",
+            "jobvite",
+            "pinpoint",
+        )
+    ):
         return SOURCE_QUALITY_TIERS["ats"]
     if any(k in s_name for k in ("google_careers", "apple", "meta", "amazon", "microsoft", "netflix")):
         return SOURCE_QUALITY_TIERS["company_api"]

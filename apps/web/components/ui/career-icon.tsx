@@ -75,6 +75,8 @@ export function CareerIcon({ name, size = 18, ...props }: CareerIconProps) {
       return <svg {...common}><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>;
     case "check":
       return <svg {...common}><path d="m5 12 4 4L19 6"/></svg>;
+    case "misc":
+      return <svg {...common}><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>;
     default:
       return <svg {...common}><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>;
   }

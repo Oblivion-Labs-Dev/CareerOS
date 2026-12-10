@@ -1,5 +1,7 @@
 "use client";
-import {ChoiceGroup} from "@/components/ui/choice-group";
+import { ChoiceGroup } from "@/components/ui/choice-group";
+import { MultiSelect } from "@/components/ui/multi-select";
+import { LANGUAGE_OPTIONS } from "@/lib/presets";
 
 import { useEffect, useMemo, useState, type MutableRefObject } from "react";
 import { postJson } from "@/lib/api";
@@ -111,8 +113,8 @@ const GROUPS: Group[] = [
       {
         key: "languages",
         label: "Languages you speak",
-        hint: "Comma separated. Blank means the question goes to Review rather than being guessed at.",
-        placeholder: "English",
+        hint: "Pick or add languages as chips. Blank means the question goes to Review rather than being guessed at.",
+        placeholder: "Select or type languages…",
       },
     ],
   },
@@ -453,7 +455,18 @@ export function ProfileApplicationDetailsForm({
               gridTemplateColumns: "repeat(auto-fit, minmax(15rem, 1fr))",
             }}
           >
-            {group.fields.map((field) => ["relocate","usCitizen","mayContactCurrentEmployer"].includes(field.key) ? (
+            {group.fields.map((field) => field.key === "languages" ? (
+              <MultiSelect
+                key={field.key}
+                name={field.key}
+                label={field.label}
+                hint={field.hint}
+                placeholder={field.placeholder}
+                options={LANGUAGE_OPTIONS}
+                value={(values[field.key] || "").split(",").map((s) => s.trim()).filter(Boolean)}
+                onChange={(next) => setValues((previous) => ({ ...previous, [field.key]: next.join(", ") }))}
+              />
+            ) : ["relocate","usCitizen","mayContactCurrentEmployer"].includes(field.key) ? (
               <ChoiceGroup key={field.key} label={field.label} options={[{value:"",label:"Not answered"},{value:"Yes",label:"Yes"},{value:"No",label:"No"},...(!["","Yes","No"].includes(values[field.key]||"")?[{value:values[field.key],label:values[field.key]}]:[])]} value={[values[field.key]||""]} onChange={([value])=>setValues(previous=>({...previous,[field.key]:value}))}/>
             ) : (
               <label key={field.key} style={{ display: "flex", flexDirection: "column", gap: "0.3rem" }}>

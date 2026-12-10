@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useSurfaceDepth } from "@/hooks/use-surface-depth";
 import type { LabAccent } from "@/components/ui/lab-kpi-card";
 import lab from "@/components/ui/lab-kpi-card.module.css";
+import { CompanyAvatar } from "@/components/ui/company-avatar";
 import type { AutopilotJobRow } from "./job-types";
 import { capCountdown, getJobReasonMeta, matchBand, relativeTime, statusView } from "./job-presentation";
 import styles from "./lab-application-card.module.css";
@@ -136,7 +137,6 @@ export function LabApplicationCard({ job, reason, detailed, onDetails }: {
   const accent = labAccentFor(status.key);
   const score = typeof job.matchScore === "number" && Number.isFinite(job.matchScore)
     ? Math.max(0, Math.min(100, Math.round(job.matchScore))) : null;
-  const initials = (job.company || "?").split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
   const when = job.status === "SUBMITTED" && job.submittedAt
     ? `Submitted ${relativeTime(job.submittedAt)}`
     : job.updatedAt ? `Updated ${relativeTime(job.updatedAt)}` : null;
@@ -169,7 +169,7 @@ export function LabApplicationCard({ job, reason, detailed, onDetails }: {
       }}
     >
       <div className={styles.identity}>
-        <span className={`${lab.icon} ${styles.monogram}`} aria-hidden="true">{initials}</span>
+        <CompanyAvatar name={job.company || "?"} size={30} className={styles.monogram} />
         <span className={styles.company}>{job.company || "Unknown company"}</span>
         <span className={styles.status}><i aria-hidden="true" />{status.label}</span>
       </div>

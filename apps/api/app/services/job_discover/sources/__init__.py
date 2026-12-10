@@ -11,6 +11,7 @@ from app.services.job_discover.sources.base import (
     SourceRole,
 )
 from app.services.job_discover.sources.bigtech import BigTechSourceAdapter
+from app.services.job_discover.sources.breezy import BreezySource
 from app.services.job_discover.sources.github_feed import GitHubFeedSource
 from app.services.job_discover.sources.greenhouse import GreenhouseSource
 from app.services.job_discover.sources.hackernews import HackerNewsSource
@@ -19,10 +20,13 @@ from app.services.job_discover.sources.fastaijobs import FastAIJobsSource
 from app.services.job_discover.sources.fantasticjobs import FantasticJobsSource
 from app.services.job_discover.sources.theirstack import TheirStackSource
 from app.services.job_discover.sources.icims import ICIMSSource
+from app.services.job_discover.sources.jazzhr import JazzHRSource
 from app.services.job_discover.sources.jobicy import JobicySource
+from app.services.job_discover.sources.jobvite import JobviteSource
 from app.services.job_discover.sources.lever import LeverSource
 from app.services.job_discover.sources.oracle import OracleSource
 from app.services.job_discover.sources.personio import PersonioSource
+from app.services.job_discover.sources.pinpoint import PinpointSource
 from app.services.job_discover.sources.playwright_fallback import PlaywrightCareerPageSource
 from app.services.job_discover.sources.recruitee import RecruiteeSource
 from app.services.job_discover.sources.remoteok import RemoteOKSource
@@ -58,6 +62,10 @@ __all__ = [
     "ICIMSSource",
     "RecruiteeSource",
     "PersonioSource",
+    "BreezySource",
+    "JazzHRSource",
+    "JobviteSource",
+    "PinpointSource",
     "BigTechSourceAdapter",
     "JobicySource",
     "ArbeitnowSource",

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { EnhancedDashboard } from "@/components/dashboard/enhanced-dashboard";
 import { AutopilotControlCenter } from "@/components/application-assistant/autopilot/autopilot-control-center";
+import { AgentModeCallout } from "@/components/application-assistant/autopilot/agent-mode-callout";
 import { ApplicationAssistantDashboard } from "@/components/application-assistant/application-assistant-dashboard";
 import { LatencyDiagnosticsCenter } from "@/components/application-assistant/latency-diagnostics-center";
 import { RecruiterInbox } from "@/components/tracker/recruiter-inbox";
@@ -137,6 +138,7 @@ function ApplicationsPageInner() {
         ) : null}
       </nav>
       </div>
+      <AgentModeCallout />
       <Suspense fallback={<ApplicationQueueLoading />}>
         {view === "dashboard" ? (
           <EnhancedDashboard initialTopJobs={[]} />

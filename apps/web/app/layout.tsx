@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Instrument_Serif, Inter, JetBrains_Mono, Outfit } from "next/font/google";
+import { Geist, Instrument_Serif, Inter, JetBrains_Mono, Outfit, Plus_Jakarta_Sans } from "next/font/google";
 import NextTopLoader from "nextjs-toploader";
 import { AppProviders } from "@/components/providers/app-providers";
 import "./globals.css";
@@ -12,10 +12,11 @@ import "./cos-light-mode.css";
 // Last: re-expresses the global classes the 37 pages already use in the shared
 // token language, so the whole app inherits one design language at once.
 import "./design-language.css";
-// Lab's matte material, scoped to html[data-material="matte"] (always set on
-// <html> below); loads after everything so its overrides win.
-import "./matte-material.css";
 import "./cinematic-atmosphere.css";
+// Blended Glass Morphism + Botanical Jade 2.5D Claymorphism, scoped to
+// html[data-material="matte"] (always set on <html> below); loads last so its
+// frosted glass surfaces and ambient backdrop win over atmospheric defaults.
+import "./matte-material.css";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -68,6 +69,13 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "CareerOS · a product of Oblivion Labs",
   description: "CareerOS by Oblivion Labs: a free, self-hosted job-search assistant that finds, ranks, fills and tracks applications for any role.",
@@ -79,7 +87,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       data-material="matte"
       lang="en"
       suppressHydrationWarning
-      className={`${inter.variable} ${outfit.variable} ${geist.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
+      className={`${inter.variable} ${outfit.variable} ${geist.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} ${plusJakartaSans.variable}`}
     >
       <body className={geist.className}>
         {/* Set visual preferences before first paint to avoid theme/material flashes. */}

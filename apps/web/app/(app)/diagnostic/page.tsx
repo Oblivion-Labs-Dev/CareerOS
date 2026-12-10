@@ -16,6 +16,7 @@ import {
   type SystemAlarmItem,
 } from "@/lib/diagnostic-api";
 import { SystemHealthCard } from "@/components/diagnostic/system-health-card";
+import { AgentProvidersCard } from "@/components/diagnostic/agent-providers-card";
 import { AutopilotMetricsCard } from "@/components/diagnostic/autopilot-metrics-card";
 import { LiveRunsTable } from "@/components/diagnostic/live-runs-table";
 import { ErrorsTable } from "@/components/diagnostic/errors-table";
@@ -109,6 +110,9 @@ export default function DiagnosticPage() {
         onRefresh={loadAll}
         loading={loading}
       />
+
+      {/* 2. Local Models & Agent CLI Detection */}
+      <AgentProvidersCard initial={healthData?.agentProviders ?? null} />
 
       {/* 3. Live & Recent Runs */}
       <LiveRunsTable

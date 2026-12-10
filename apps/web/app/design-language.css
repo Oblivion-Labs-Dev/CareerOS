@@ -89,8 +89,8 @@
     inset 0 1px 0 rgb(255 255 255 / 0.08);
 
   /* Faces. */
-  --font-body: var(--font-geist), var(--font-inter), system-ui, sans-serif;
-  --font-display: var(--font-display), Georgia, "Times New Roman", serif;
+  --font-body: var(--font-inter), var(--font-geist), system-ui, sans-serif;
+  --font-display: var(--font-jakarta), "Plus Jakarta Sans", var(--font-inter), system-ui, sans-serif;
   --font-figure: var(--font-figure), ui-monospace, "SF Mono", monospace;
 }
 
@@ -124,17 +124,27 @@
 
 :root,
 [data-theme="dark"] {
+  --accent: #14b8a6;
+  --accent-strong: #0d9488;
+  --accent-glow: rgba(20, 184, 166, 0.35);
+  --btn-primary-bg: linear-gradient(145deg, #14b8a6 0%, #0d9488 55%, #0f766e 100%);
+  --btn-primary-text: #ffffff;
   --success: #34d399;   /* submitted, confirmed */
   --ai: #9365f5;        /* match scores, model output */
   --warning: #f5b544;   /* paced, blocked, needs an answer */
   --danger: #ff5264;    /* failed */
   /* Text drawn ON a filled role colour. Both of these are dark because every
      role colour above is light enough to need dark text on it. */
-  --on-accent: #06131a;
+  --on-accent: #042f2e;
   --on-role: #0b1017;
 }
 
 [data-theme="light"] {
+  --accent: #0d9488;
+  --accent-strong: #0f766e;
+  --accent-glow: rgba(13, 148, 136, 0.25);
+  --btn-primary-bg: linear-gradient(145deg, #14b8a6 0%, #0d9488 55%, #0f766e 100%);
+  --btn-primary-text: #ffffff;
   /* Darkened until each clears 4.5:1 on white — the dark-theme values are far
      too light to sit on a light surface. */
   --success: #047857;
@@ -176,17 +186,13 @@
 [data-scroll],
 .scroll-rail { overscroll-behavior: contain; }
 
-/* ─── Editorial display ─────────────────────────────────────────────────────
-   Instrument Serif on page and section headings only. The restraint is the
-   point: a serif everywhere is a costume, a serif on the one line that names
-   the page is a voice. Optical sizing wants tighter tracking as it grows.
-   ========================================================================= */
+/* ─── Geometric editorial display (Plus Jakarta Sans) ─────────────────────── */
 
 h1, .page-title, .display {
   font-family: var(--font-display);
-  font-weight: 400;
-  letter-spacing: -0.015em;
-  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 /* ─── Figures ───────────────────────────────────────────────────────────────
@@ -699,8 +705,9 @@ button:focus-visible,
   background-image: radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 48%);
 }
 .main :is(.page-header, .dashboard-header, .section-header) h1 {
-  font-family: var(--font-outfit), var(--font-sans);
-  letter-spacing: -0.035em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 .main :is(.workflow-panel, .dashboard-panel, .data-panel, .cos-surface) {

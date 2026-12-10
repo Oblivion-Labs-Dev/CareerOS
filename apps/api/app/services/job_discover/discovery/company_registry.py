@@ -267,8 +267,8 @@ class JobSourceDiscoveryService:
             }
 
         # 18. JazzHR
-        if "applytojob.com" in netloc:
-            slug = netloc.split(".")[0]
+        if "applytojob.com" in netloc or "jazz.co" in netloc:
+            slug = parts[-1] if "jazz.co" in netloc and parts else netloc.split(".")[0]
             return {
                 "provider": "jazzhr",
                 "confidence": 0.95,

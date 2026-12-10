@@ -16,7 +16,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.db.store import session_scope, list_entities
+from app.db.store import get_kv, list_entities, session_scope
+from app.services.agent_providers import detect_agent_providers
 from app.services.application_assistant.persistence import cached_autopilot_jobs
 from app.services.observability import (
     tracer,
@@ -194,11 +195,20 @@ def get_system_health(db: Session = Depends(db_session)) -> dict[str, Any]:
     elif "Degraded" in statuses:
         overall = "Degraded"
 
+    agent_providers = detect_agent_providers(get_kv(db, "settings") or {})
+
     return {
         "overallStatus": overall,
         "updatedAt": now,
         "services": list(services.values()),
+        "agentProviders": agent_providers,
     }
+
+
+@router.get("/agent-providers")
+def get_agent_providers(db: Session = Depends(db_session)) -> dict[str, Any]:
+    """Detect local Ollama, agent CLIs (claude/agy/codex), and configured model keys."""
+    return detect_agent_providers(get_kv(db, "settings") or {})
 
 
 # ── Autopilot Metrics ──────────────────────────────────────────────────────────
