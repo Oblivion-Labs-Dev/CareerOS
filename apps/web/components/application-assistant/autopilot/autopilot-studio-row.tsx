@@ -60,8 +60,13 @@ export function AutopilotStudioRow({
     <div className={styles.row}>
       <section className={`clay-panel ${styles.panel}`} aria-label="Autopilot Studio">
         <div className={styles.top}>
-          <div className={styles.mascot}>
-            <img src="/clay/autopilot.png" alt="" aria-hidden="true" className={styles.mascotImg} />
+          <div className={`${styles.mascot} ${styles.mascotTeal}`} aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="24" height="24" fill="none">
+              <circle cx="14" cy="14" r="9.5" stroke="#14b8a6" strokeWidth="1.6" strokeOpacity="0.65" />
+              <circle cx="14" cy="14" r="4.5" stroke="#4fd1c5" strokeWidth="1.6" />
+              <circle cx="14" cy="14" r="1.8" fill="#4fd1c5" />
+              <path d="M14 2v4M14 22v4M2 14h4M22 14h4" stroke="#14b8a6" strokeWidth="1.4" strokeLinecap="round" strokeOpacity="0.7" />
+            </svg>
           </div>
           <div className={styles.topCopy}>
             <h3 className={styles.panelTitle}>Autopilot Studio</h3>
@@ -86,13 +91,13 @@ export function AutopilotStudioRow({
             <span className={styles.stripVal} style={{ color: "var(--warning, #f5b544)" }}>
               {reviewCount.toLocaleString()}
             </span>
-            <span className={styles.stripLbl}>In Review</span>
+            <span className={styles.stripLbl}>Needs Answer</span>
           </div>
           <div className={styles.stripCell}>
             <span className={styles.stripVal} style={{ color: "var(--ai, #9365f5)" }}>
               {manualCount.toLocaleString()}
             </span>
-            <span className={styles.stripLbl}>Manual</span>
+            <span className={styles.stripLbl}>External / Captcha</span>
           </div>
           <div className={styles.stripCell}>
             <span className={styles.stripVal} style={{ color: "var(--success, #34d399)" }}>
@@ -108,44 +113,74 @@ export function AutopilotStudioRow({
         </div>
       </section>
 
-      <section className={`clay-panel ${styles.panel}`} aria-label="30-Day Activity">
+      <section className={`clay-panel ${styles.panel}`} aria-label={windowSubmissions > 0 ? "30-Day Activity" : "Pipeline Funnel"}>
         <div className={styles.top}>
-          <div className={styles.mascot}>
-            <img src="/clay/streak.png" alt="" aria-hidden="true" className={styles.mascotImg} />
+          <div className={`${styles.mascot} ${styles.mascotAmber}`} aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="23" height="23" fill="none">
+              <path d="M4 20 L10 14 L15 17 L24 7" stroke="#f5b544" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <circle cx="24" cy="7" r="2.3" fill="#34d399" />
+              <path d="M4 23h20" stroke="#94a3b8" strokeWidth="1.2" strokeOpacity="0.35" strokeLinecap="round" />
+            </svg>
           </div>
           <div className={styles.topCopy}>
-            <h3 className={styles.panelTitle}>30-Day Activity</h3>
+            <h3 className={styles.panelTitle}>{windowSubmissions > 0 ? "30-Day Activity" : "Pipeline Conversion"}</h3>
             <p className={styles.panelSub}>
-              Dated submissions from the recent sample ({activeDays} active day{activeDays === 1 ? "" : "s"})
+              {windowSubmissions > 0
+                ? `Dated submissions from the recent sample (${activeDays} active day${activeDays === 1 ? "" : "s"})`
+                : `Live funnel across ${(queuedCount + reviewCount + manualCount + submittedCount).toLocaleString()} tracked roles`}
             </p>
           </div>
-          <span className={styles.pill}>{windowSubmissions} recent</span>
+          <span className={styles.pill}>{windowSubmissions > 0 ? `${windowSubmissions} recent` : `${submittedCount} submitted`}</span>
         </div>
 
-        <div className={styles.heatmapGrid} role="img" aria-label="30-day submission intensity grid">
-          {days.map((d) => {
-            const cls =
-              d.count >= 4
-                ? styles.heatHigh
-                : d.count >= 2
-                  ? styles.heatMed
-                  : d.count >= 1
-                    ? styles.heatLow
-                    : "";
-            return (
-              <span
-                key={d.date}
-                className={`${styles.heatCell} ${cls}`}
-                title={`${d.date}: ${d.count} submission${d.count === 1 ? "" : "s"}`}
-              />
-            );
-          })}
-        </div>
-
-        <div className={styles.stripFooter}>
-          <span>30 days ago</span>
-          <span>Today</span>
-        </div>
+        {windowSubmissions > 0 ? (
+          <>
+            <div className={styles.heatmapGrid} role="img" aria-label="30-day submission intensity grid">
+              {days.map((d) => {
+                const cls =
+                  d.count >= 4
+                    ? styles.heatHigh
+                    : d.count >= 2
+                      ? styles.heatMed
+                      : d.count >= 1
+                        ? styles.heatLow
+                        : "";
+                return (
+                  <span
+                    key={d.date}
+                    className={`${styles.heatCell} ${cls}`}
+                    title={`${d.date}: ${d.count} submission${d.count === 1 ? "" : "s"}`}
+                  />
+                );
+              })}
+            </div>
+            <div className={styles.stripFooter}>
+              <span>30 days ago</span>
+              <span>Today</span>
+            </div>
+          </>
+        ) : (
+          <div className={styles.funnelBars} role="img" aria-label="Application pipeline funnel">
+            {[
+              { label: "Queued", count: queuedCount, color: "#14b8a6" },
+              { label: "External / Captcha", count: manualCount, color: "#9365f5" },
+              { label: "Needs Answer", count: reviewCount, color: "#f5b544" },
+              { label: "Submitted", count: submittedCount, color: "#34d399" },
+            ].map((stage) => {
+              const total = Math.max(queuedCount + reviewCount + manualCount + submittedCount, 1);
+              const pct = stage.count > 0 ? Math.max(6, Math.round((stage.count / total) * 100)) : 0;
+              return (
+                <div key={stage.label} className={styles.funnelRow}>
+                  <span className={styles.funnelLabel}>{stage.label}</span>
+                  <div className={styles.funnelTrack}>
+                    <div className={styles.funnelFill} style={{ width: `${pct}%`, background: stage.color }} />
+                  </div>
+                  <span className={styles.funnelCount}>{stage.count.toLocaleString()}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </section>
     </div>
   );

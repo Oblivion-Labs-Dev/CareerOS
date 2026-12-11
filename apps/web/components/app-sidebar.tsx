@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { BackendStatusDot } from "@/components/backend-status-dot";
 import { CareerIcon } from "@/components/ui/career-icon";
 import { useBackendStatus } from "@/hooks/use-backend-status";
 import { formatNavCount, sidebarCountForHref, useSidebarJobCounts } from "@/hooks/use-sidebar-job-counts";
@@ -98,12 +97,6 @@ export function AppSidebar() {
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [mobileOpen, mobileViewport]);
-
-  const backendText = backendOnline === true
-    ? "Backend connected"
-    : backendOnline === false
-      ? "Backend offline"
-      : "Checking backend…";
 
   const brand = (
     <Link href="/applications" className="brand" aria-label="CareerOS Autopilot">
@@ -228,10 +221,11 @@ export function AppSidebar() {
               ))}
             </div>
           </details>}
-          <footer className={styles.footer}>
-            <span className={styles.connection} title={backendText}><BackendStatusDot /><span>{backendText}</span></span>
-            {authRequired && <button type="button" onClick={() => void handleLogout()}>Sign out ↗</button>}
-          </footer>
+          {authRequired ? (
+            <footer className={styles.footer}>
+              <button type="button" onClick={() => void handleLogout()}>Sign out ↗</button>
+            </footer>
+          ) : null}
         </div>
       </aside>
     </>

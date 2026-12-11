@@ -25,24 +25,25 @@
 }
 
 .mascot {
-  width: 3rem;
-  height: 3rem;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.92);
-  padding: 4px;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 14px;
+  background: var(--clay-well-bg, rgba(20, 184, 166, 0.12));
+  border: 1px solid var(--matte-edge, rgba(255, 255, 255, 0.08));
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 1),
-    0 8px 18px rgba(13, 148, 136, 0.18);
 }
 
-.mascotImg {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+.mascotTeal {
+  background: rgba(20, 184, 166, 0.12);
+  border-color: rgba(79, 209, 197, 0.25);
+}
+
+.mascotAmber {
+  background: rgba(245, 181, 68, 0.12);
+  border-color: rgba(245, 181, 68, 0.25);
 }
 
 .topCopy {
@@ -163,4 +164,45 @@
   background: #14b8a6;
   border-color: #2dd4bf;
   box-shadow: 0 0 8px rgba(20, 184, 166, 0.35);
+}
+
+.funnelBars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.funnelRow {
+  display: grid;
+  grid-template-columns: 7.4rem minmax(0, 1fr) 3.1rem;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.funnelLabel {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted, #94a3b8);
+  white-space: nowrap;
+}
+
+.funnelTrack {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--clay-well-bg, rgba(148, 163, 184, 0.14));
+  overflow: hidden;
+}
+
+.funnelFill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 240ms ease;
+}
+
+.funnelCount {
+  font-size: 0.74rem;
+  font-weight: 700;
+  font-family: var(--font-figure, monospace);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }

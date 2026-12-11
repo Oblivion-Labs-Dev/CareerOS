@@ -30,7 +30,7 @@ export function DashboardHeroHeader({
           ) : null}
         </h2>
         <p className={styles.subtitle}>
-          Your 2.5D job search studio — autopilot, match pipeline, and live status in one place.
+          Tailored 1-page resumes, verified match pipeline, and safety-gated autopilot.
         </p>
       </div>
 
