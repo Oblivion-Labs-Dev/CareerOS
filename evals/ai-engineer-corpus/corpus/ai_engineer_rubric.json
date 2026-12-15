@@ -1,0 +1,2462 @@
+{
+  "generated_at_utc": "2026-12-15T11:52:26.217363+00:00",
+  "slice_counts": {
+    "tier1_staff_senior_ai": 249,
+    "tier1_agentic_applied": 216,
+    "frontier_top_tier": 150,
+    "all_corpus": 539
+  },
+  "tier1_experience_years_distribution": {
+    "5-7 yrs": 88,
+    "10+ yrs": 44,
+    "<5 yrs": 26,
+    "8-9 yrs": 35
+  },
+  "tier1_track_counts": {
+    "agentic_llm": 194,
+    "ai_platform_security": 144,
+    "ai_infra_inference": 103,
+    "search_ranking_recsys": 75,
+    "post_training_ml": 61
+  },
+  "pillars": [
+    {
+      "id": "languages_core_cs",
+      "name": "Languages & Core Systems",
+      "skill_ids": [
+        "python",
+        "typescript_js",
+        "go_golang",
+        "cpp",
+        "java",
+        "rust",
+        "sql",
+        "distributed_systems",
+        "system_design",
+        "apis_grpc_rest",
+        "concurrency_async"
+      ]
+    },
+    {
+      "id": "llm_agentic_systems",
+      "name": "LLM & Agentic AI Systems",
+      "skill_ids": [
+        "llms_foundation_models",
+        "agentic_orchestration",
+        "rag",
+        "tool_use_function_calling",
+        "mcp",
+        "prompt_context_eng",
+        "agent_frameworks",
+        "structured_outputs",
+        "agent_memory_state",
+        "guardrails_safety",
+        "hitl_workflows",
+        "multimodal_ai"
+      ]
+    },
+    {
+      "id": "evals_observability_reliability",
+      "name": "Evals, Observability & Production Reliability",
+      "skill_ids": [
+        "llm_evals",
+        "llm_as_judge_benchmarks",
+        "hallucination_groundedness",
+        "observability_tracing",
+        "ai_eval_platforms",
+        "experimentation_ab",
+        "production_reliability_sla",
+        "cicd_testing"
+      ]
+    },
+    {
+      "id": "inference_serving_post_training",
+      "name": "Inference, Model Serving & Post-Training",
+      "skill_ids": [
+        "pytorch",
+        "fine_tuning_lora",
+        "post_training_rlhf",
+        "inference_optimization",
+        "vllm_triton",
+        "gpu_cuda",
+        "quantization_distillation",
+        "model_routing_cost",
+        "redis_caching"
+      ]
+    },
+    {
+      "id": "search_retrieval_ml",
+      "name": "Search, Retrieval, Ranking & Applied ML",
+      "skill_ids": [
+        "vector_databases",
+        "hybrid_search_engines",
+        "embeddings_semantic",
+        "reranking_cross_encoder",
+        "ltr_boosting",
+        "recsys_personalization",
+        "classical_ml_dl",
+        "feature_engineering"
+      ]
+    },
+    {
+      "id": "cloud_infra_platform",
+      "name": "Cloud, Containers & AI Platform Engineering",
+      "skill_ids": [
+        "aws",
+        "gcp",
+        "azure",
+        "kubernetes",
+        "docker_containers",
+        "terraform_iac",
+        "microservices",
+        "kafka_event_driven",
+        "databases_postgres",
+        "managed_ai_cloud",
+        "multi_tenant"
+      ]
+    },
+    {
+      "id": "data_pipelines",
+      "name": "Data Engineering & ML Pipelines",
+      "skill_ids": [
+        "spark_pyspark",
+        "databricks",
+        "snowflake",
+        "airflow_orchestration",
+        "streaming_pipelines"
+      ]
+    },
+    {
+      "id": "senior_staff_scope",
+      "name": "Senior / Staff Scope, Leadership & Governance",
+      "skill_ids": [
+        "e2e_ownership",
+        "design_docs_rfcs",
+        "cross_functional_alignment",
+        "mentoring_tech_lead",
+        "scale_enterprise",
+        "business_revenue_impact",
+        "security_governance_compliance"
+      ]
+    }
+  ],
+  "skills": {
+    "python": {
+      "id": "python",
+      "label": "Python",
+      "pillar": "languages_core_cs",
+      "pillar_name": "Languages & Core Systems",
+      "lane": "core",
+      "patterns": [
+        "\\bpython\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 135,
+          "pct": 54.2
+        },
+        "tier1_agentic_applied": {
+          "count": 114,
+          "pct": 52.8
+        },
+        "frontier_top_tier": {
+          "count": 82,
+          "pct": 54.7
+        },
+        "all_corpus": {
+          "count": 318,
+          "pct": 59.0
+        }
+      },
+      "weight": 54.2
+    },
+    "typescript_js": {
+      "id": "typescript_js",
+      "label": "TypeScript / JavaScript",
+      "pillar": "languages_core_cs",
+      "pillar_name": "Languages & Core Systems",
+      "lane": "core",
+      "patterns": [
+        "\\btypescript\\b",
+        "\\bjavascript\\b",
+        "\\bnode\\.?js\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 57,
+          "pct": 22.9
+        },
+        "tier1_agentic_applied": {
+          "count": 53,
+          "pct": 24.5
+        },
+        "frontier_top_tier": {
+          "count": 24,
+          "pct": 16.0
+        },
+        "all_corpus": {
+          "count": 156,
+          "pct": 28.9
+        }
+      },
+      "weight": 22.9
+    },
+    "go_golang": {
+      "id": "go_golang",
+      "label": "Go / Golang",
+      "pillar": "languages_core_cs",
+      "pillar_name": "Languages & Core Systems",
+      "lane": "systems",
+      "patterns": [
+        "\\bgolang\\b",
+        "\\bgo\\s+programming\\b",
+        "\\bin\\s+go\\b",
+        "(?:python|java|rust|c\\+\\+|typescript|node\\.js|scala)\\s*(?:/|,|or|and)\\s*go\\b",
+        "\\bgo\\s*(?:/|,)\\s*(?:python|java|rust|c\\+\\+|typescript)\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 22,
+          "pct": 8.8
+        },
+        "tier1_agentic_applied": {
+          "count": 18,
+          "pct": 8.3
+        },
+        "frontier_top_tier": {
+          "count": 19,
+          "pct": 12.7
+        },
+        "all_corpus": {
+          "count": 75,
+          "pct": 13.9
+        }
+      },
+      "weight": 8.8
+    },
+    "cpp": {
+      "id": "cpp",
+      "label": "C / C++",
+      "pillar": "languages_core_cs",
+      "pillar_name": "Languages & Core Systems",
+      "lane": "infra",
+      "patterns": [
+        "(?<![a-z0-9])c\\+\\+(?![a-z0-9])",
+        "\\bc/c\\+\\+\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 40,
+          "pct": 16.1
+        },
+        "tier1_agentic_applied": {
+          "count": 31,
+          "pct": 14.4
+        },
+        "frontier_top_tier": {
+          "count": 43,
+          "pct": 28.7
+        },
+        "all_corpus": {
+          "count": 91,
+          "pct": 16.9
+        }
+      },
+      "weight": 16.1
+    },
+    "java": {
+      "id": "java",
+      "label": "Java",
+      "pillar": "languages_core_cs",
+      "pillar_name": "Languages & Core Systems",
+      "lane": "systems",
+      "patterns": [
+        "\\bjava\\b(?!script)"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 54,
+          "pct": 21.7
+        },
+        "tier1_agentic_applied": {
+          "count": 49,
+          "pct": 22.7
+        },
+        "frontier_top_tier": {
+          "count": 26,
+          "pct": 17.3
+        },
+        "all_corpus": {
+          "count": 110,
+          "pct": 20.4
+        }
+      },
+      "weight": 21.7
+    },
+    "rust": {
+      "id": "rust",
+      "label": "Rust",
+      "pillar": "languages_core_cs",
+      "pillar_name": "Languages & Core Systems",
+      "lane": "infra",
+      "patterns": [
+        "\\brust\\b(?!\\s+(?:belt|proofing))"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 8,
+          "pct": 3.2
+        },
+        "tier1_agentic_applied": {
+          "count": 8,
+          "pct": 3.7
+        },
+        "frontier_top_tier": {
+          "count": 20,
+          "pct": 13.3
+        },
+        "all_corpus": {
+          "count": 35,
+          "pct": 6.5
+        }
+      },
+      "weight": 3.2
+    },
+    "sql": {
+      "id": "sql",
+      "label": "SQL",
+      "pillar": "languages_core_cs",
+      "pillar_name": "Languages & Core Systems",
+      "lane": "core",
+      "patterns": [
+        "\\bsql\\b",
+        "\\bpostgresql\\b",
+        "\\bmysql\\b",
+        "\\bsnowflake\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 48,
+          "pct": 19.3
+        },
+        "tier1_agentic_applied": {
+          "count": 43,
+          "pct": 19.9
+        },
+        "frontier_top_tier": {
+          "count": 18,
+          "pct": 12.0
+        },
+        "all_corpus": {
+          "count": 132,
+          "pct": 24.5
+        }
+      },
+      "weight": 19.3
+    },
+    "distributed_systems": {
+      "id": "distributed_systems",
+      "label": "Distributed Systems",
+      "pillar": "languages_core_cs",
+      "pillar_name": "Languages & Core Systems",
+      "lane": "core",
+      "patterns": [
+        "\\bdistributed systems?\\b",
+        "\\bdistributed architecture\\b",
+        "\\bfault[- ]tolerant\\b",
+        "\\bhigh availability\\b",
+        "\\b99\\.9\\d?%\\s*availability\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 88,
+          "pct": 35.3
+        },
+        "tier1_agentic_applied": {
+          "count": 72,
+          "pct": 33.3
+        },
+        "frontier_top_tier": {
+          "count": 53,
+          "pct": 35.3
+        },
+        "all_corpus": {
+          "count": 178,
+          "pct": 33.0
+        }
+      },
+      "weight": 35.3
+    },
+    "system_design": {
+      "id": "system_design",
+      "label": "System Design & Architecture",
+      "pillar": "languages_core_cs",
+      "pillar_name": "Languages & Core Systems",
+      "lane": "core",
+      "patterns": [
+        "\\bsystem design\\b",
+        "\\bsoftware architecture\\b",
+        "\\bsystems architecture\\b",
+        "\\barchitect(?:ed|ing|ural)?\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 131,
+          "pct": 52.6
+        },
+        "tier1_agentic_applied": {
+          "count": 118,
+          "pct": 54.6
+        },
+        "frontier_top_tier": {
+          "count": 56,
+          "pct": 37.3
+        },
+        "all_corpus": {
+          "count": 237,
+          "pct": 44.0
+        }
+      },
+      "weight": 52.6
+    },
+    "apis_grpc_rest": {
+      "id": "apis_grpc_rest",
+      "label": "REST / gRPC / GraphQL APIs",
+      "pillar": "languages_core_cs",
+      "pillar_name": "Languages & Core Systems",
+      "lane": "core",
+      "patterns": [
+        "\\brest(?:ful)?\\s*apis?\\b",
+        "\\bgrpc\\b",
+        "\\bgraphql\\b",
+        "\\bapi design\\b",
+        "\\bfastapi\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 42,
+          "pct": 16.9
+        },
+        "tier1_agentic_applied": {
+          "count": 38,
+          "pct": 17.6
+        },
+        "frontier_top_tier": {
+          "count": 6,
+          "pct": 4.0
+        },
+        "all_corpus": {
+          "count": 114,
+          "pct": 21.2
+        }
+      },
+      "weight": 16.9
+    },
+    "concurrency_async": {
+      "id": "concurrency_async",
+      "label": "Concurrency / Async Programming",
+      "pillar": "languages_core_cs",
+      "pillar_name": "Languages & Core Systems",
+      "lane": "systems",
+      "patterns": [
+        "\\bconcurrency\\b",
+        "\\bconcurrent\\b",
+        "\\basync(?:io|hronous)?\\b",
+        "\\bmultithread(?:ed|ing)?\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 28,
+          "pct": 11.2
+        },
+        "tier1_agentic_applied": {
+          "count": 26,
+          "pct": 12.0
+        },
+        "frontier_top_tier": {
+          "count": 9,
+          "pct": 6.0
+        },
+        "all_corpus": {
+          "count": 62,
+          "pct": 11.5
+        }
+      },
+      "weight": 11.2
+    },
+    "llms_foundation_models": {
+      "id": "llms_foundation_models",
+      "label": "LLMs & Foundation Models",
+      "pillar": "llm_agentic_systems",
+      "pillar_name": "LLM & Agentic AI Systems",
+      "lane": "applied",
+      "patterns": [
+        "\\bllms?\\b",
+        "\\blarge language models?\\b",
+        "\\bfoundation models?\\b",
+        "\\bgenerative ai\\b",
+        "\\bgenai\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 154,
+          "pct": 61.8
+        },
+        "tier1_agentic_applied": {
+          "count": 152,
+          "pct": 70.4
+        },
+        "frontier_top_tier": {
+          "count": 82,
+          "pct": 54.7
+        },
+        "all_corpus": {
+          "count": 328,
+          "pct": 60.9
+        }
+      },
+      "weight": 61.8
+    },
+    "agentic_orchestration": {
+      "id": "agentic_orchestration",
+      "label": "Agentic AI / Multi-Agent Orchestration",
+      "pillar": "llm_agentic_systems",
+      "pillar_name": "LLM & Agentic AI Systems",
+      "lane": "applied",
+      "patterns": [
+        "\\bagentic\\b",
+        "\\bai agents?\\b",
+        "\\bmulti[- ]agent\\b",
+        "\\bautonomous agents?\\b",
+        "\\bagent orchestration\\b",
+        "\\bagentic workflows?\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 113,
+          "pct": 45.4
+        },
+        "tier1_agentic_applied": {
+          "count": 111,
+          "pct": 51.4
+        },
+        "frontier_top_tier": {
+          "count": 70,
+          "pct": 46.7
+        },
+        "all_corpus": {
+          "count": 286,
+          "pct": 53.1
+        }
+      },
+      "weight": 45.4
+    },
+    "rag": {
+      "id": "rag",
+      "label": "RAG (Retrieval-Augmented Generation)",
+      "pillar": "llm_agentic_systems",
+      "pillar_name": "LLM & Agentic AI Systems",
+      "lane": "applied",
+      "patterns": [
+        "\\brag\\b",
+        "\\bretrieval[- ]augmented generation\\b",
+        "\\bretrieval[- ]augmented\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 59,
+          "pct": 23.7
+        },
+        "tier1_agentic_applied": {
+          "count": 59,
+          "pct": 27.3
+        },
+        "frontier_top_tier": {
+          "count": 15,
+          "pct": 10.0
+        },
+        "all_corpus": {
+          "count": 113,
+          "pct": 21.0
+        }
+      },
+      "weight": 23.7
+    },
+    "tool_use_function_calling": {
+      "id": "tool_use_function_calling",
+      "label": "Tool Use & Function Calling",
+      "pillar": "llm_agentic_systems",
+      "pillar_name": "LLM & Agentic AI Systems",
+      "lane": "applied",
+      "patterns": [
+        "\\btool[- ]calling\\b",
+        "\\bstructured tool calling\\b",
+        "\\bfunction[- ]calling\\b",
+        "\\btool use\\b",
+        "\\btool orchestration\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 37,
+          "pct": 14.9
+        },
+        "tier1_agentic_applied": {
+          "count": 37,
+          "pct": 17.1
+        },
+        "frontier_top_tier": {
+          "count": 14,
+          "pct": 9.3
+        },
+        "all_corpus": {
+          "count": 77,
+          "pct": 14.3
+        }
+      },
+      "weight": 14.9
+    },
+    "mcp": {
+      "id": "mcp",
+      "label": "MCP (Model Context Protocol)",
+      "pillar": "llm_agentic_systems",
+      "pillar_name": "LLM & Agentic AI Systems",
+      "lane": "applied",
+      "patterns": [
+        "\\bmcp\\b",
+        "\\bmodel context protocol\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 34,
+          "pct": 13.7
+        },
+        "tier1_agentic_applied": {
+          "count": 34,
+          "pct": 15.7
+        },
+        "frontier_top_tier": {
+          "count": 12,
+          "pct": 8.0
+        },
+        "all_corpus": {
+          "count": 88,
+          "pct": 16.3
+        }
+      },
+      "weight": 13.7
+    },
+    "prompt_context_eng": {
+      "id": "prompt_context_eng",
+      "label": "Prompt & Context Engineering",
+      "pillar": "llm_agentic_systems",
+      "pillar_name": "LLM & Agentic AI Systems",
+      "lane": "applied",
+      "patterns": [
+        "\\bprompt engineering\\b",
+        "\\bcontext engineering\\b",
+        "\\bprompt optimization\\b",
+        "\\btoken[- ]budget\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 30,
+          "pct": 12.0
+        },
+        "tier1_agentic_applied": {
+          "count": 30,
+          "pct": 13.9
+        },
+        "frontier_top_tier": {
+          "count": 18,
+          "pct": 12.0
+        },
+        "all_corpus": {
+          "count": 88,
+          "pct": 16.3
+        }
+      },
+      "weight": 12.0
+    },
+    "agent_frameworks": {
+      "id": "agent_frameworks",
+      "label": "LangGraph / LangChain / Agent Frameworks",
+      "pillar": "llm_agentic_systems",
+      "pillar_name": "LLM & Agentic AI Systems",
+      "lane": "applied",
+      "patterns": [
+        "\\blanggraph\\b",
+        "\\blangchain\\b",
+        "\\bllamaindex\\b",
+        "\\bautogen\\b",
+        "\\bcrewai\\b",
+        "\\bsemantic kernel\\b",
+        "\\bopenai agents\\b",
+        "\\badk\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 22,
+          "pct": 8.8
+        },
+        "tier1_agentic_applied": {
+          "count": 22,
+          "pct": 10.2
+        },
+        "frontier_top_tier": {
+          "count": 4,
+          "pct": 2.7
+        },
+        "all_corpus": {
+          "count": 51,
+          "pct": 9.5
+        }
+      },
+      "weight": 8.8
+    },
+    "structured_outputs": {
+      "id": "structured_outputs",
+      "label": "Structured Outputs & Schema Validation",
+      "pillar": "llm_agentic_systems",
+      "pillar_name": "LLM & Agentic AI Systems",
+      "lane": "applied",
+      "patterns": [
+        "\\bstructured outputs?\\b",
+        "\\bjson schema\\b",
+        "\\bpydantic\\b",
+        "\\bdeterministic validation\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 9,
+          "pct": 3.6
+        },
+        "tier1_agentic_applied": {
+          "count": 9,
+          "pct": 4.2
+        },
+        "frontier_top_tier": {
+          "count": 3,
+          "pct": 2.0
+        },
+        "all_corpus": {
+          "count": 22,
+          "pct": 4.1
+        }
+      },
+      "weight": 3.6
+    },
+    "agent_memory_state": {
+      "id": "agent_memory_state",
+      "label": "Agent Memory & State Management",
+      "pillar": "llm_agentic_systems",
+      "pillar_name": "LLM & Agentic AI Systems",
+      "lane": "applied",
+      "patterns": [
+        "\\bagent memory\\b",
+        "\\bepisodic memory\\b",
+        "\\bsemantic memory\\b",
+        "\\bcontext window\\b",
+        "\\bstateful agents?\\b",
+        "\\btrajectory\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 4,
+          "pct": 1.6
+        },
+        "tier1_agentic_applied": {
+          "count": 4,
+          "pct": 1.9
+        },
+        "frontier_top_tier": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "all_corpus": {
+          "count": 10,
+          "pct": 1.9
+        }
+      },
+      "weight": 1.6
+    },
+    "guardrails_safety": {
+      "id": "guardrails_safety",
+      "label": "AI Guardrails, Safety & Red-Teaming",
+      "pillar": "llm_agentic_systems",
+      "pillar_name": "LLM & Agentic AI Systems",
+      "lane": "applied",
+      "patterns": [
+        "\\bguardrails?\\b",
+        "\\bai safety\\b",
+        "\\bred[- ]team(?:ing)?\\b",
+        "\\bprompt injection\\b",
+        "\\bjailbreak\\b",
+        "\\bsafety gates?\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 56,
+          "pct": 22.5
+        },
+        "tier1_agentic_applied": {
+          "count": 52,
+          "pct": 24.1
+        },
+        "frontier_top_tier": {
+          "count": 51,
+          "pct": 34.0
+        },
+        "all_corpus": {
+          "count": 130,
+          "pct": 24.1
+        }
+      },
+      "weight": 22.5
+    },
+    "hitl_workflows": {
+      "id": "hitl_workflows",
+      "label": "Human-in-the-Loop (HITL) Workflows",
+      "pillar": "llm_agentic_systems",
+      "pillar_name": "LLM & Agentic AI Systems",
+      "lane": "applied",
+      "patterns": [
+        "\\bhitlname?\\b",
+        "\\bhitl\\b",
+        "\\bhuman[- ]in[- ]the[- ]loop\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 20,
+          "pct": 8.0
+        },
+        "tier1_agentic_applied": {
+          "count": 20,
+          "pct": 9.3
+        },
+        "frontier_top_tier": {
+          "count": 7,
+          "pct": 4.7
+        },
+        "all_corpus": {
+          "count": 36,
+          "pct": 6.7
+        }
+      },
+      "weight": 8.0
+    },
+    "multimodal_ai": {
+      "id": "multimodal_ai",
+      "label": "Multimodal AI (Vision / Audio / Speech)",
+      "pillar": "llm_agentic_systems",
+      "pillar_name": "LLM & Agentic AI Systems",
+      "lane": "applied",
+      "patterns": [
+        "\\bmultimodal\\b",
+        "\\bmulti[- ]modal\\b",
+        "\\bcomputer vision\\b",
+        "\\bvision[- ]language\\b",
+        "\\bvlm\\b",
+        "\\bspeech[- ]to[- ]text\\b",
+        "\\bvoice ai\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 35,
+          "pct": 14.1
+        },
+        "tier1_agentic_applied": {
+          "count": 32,
+          "pct": 14.8
+        },
+        "frontier_top_tier": {
+          "count": 51,
+          "pct": 34.0
+        },
+        "all_corpus": {
+          "count": 76,
+          "pct": 14.1
+        }
+      },
+      "weight": 14.1
+    },
+    "llm_evals": {
+      "id": "llm_evals",
+      "label": "LLM Evals & Automated Evaluation Harnesses",
+      "pillar": "evals_observability_reliability",
+      "pillar_name": "Evals, Observability & Production Reliability",
+      "lane": "applied",
+      "patterns": [
+        "\\bevals?\\b",
+        "\\bevaluation frameworks?\\b",
+        "\\bevaluation harness(?:es)?\\b",
+        "\\bevaluation pipelines?\\b",
+        "\\bautomated eval(?:uation)?\\b",
+        "\\bmodel evaluation\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 60,
+          "pct": 24.1
+        },
+        "tier1_agentic_applied": {
+          "count": 59,
+          "pct": 27.3
+        },
+        "frontier_top_tier": {
+          "count": 38,
+          "pct": 25.3
+        },
+        "all_corpus": {
+          "count": 112,
+          "pct": 20.8
+        }
+      },
+      "weight": 24.1
+    },
+    "llm_as_judge_benchmarks": {
+      "id": "llm_as_judge_benchmarks",
+      "label": "LLM-as-a-Judge & Offline/Online Benchmarks",
+      "pillar": "evals_observability_reliability",
+      "pillar_name": "Evals, Observability & Production Reliability",
+      "lane": "applied",
+      "patterns": [
+        "\\bllm[- ]as[- ]a[- ]judge\\b",
+        "\\bbenchmark(?:s|ing)?\\b",
+        "\\bprecision[- ]recall\\b",
+        "\\boffline and online\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 20,
+          "pct": 8.0
+        },
+        "tier1_agentic_applied": {
+          "count": 19,
+          "pct": 8.8
+        },
+        "frontier_top_tier": {
+          "count": 18,
+          "pct": 12.0
+        },
+        "all_corpus": {
+          "count": 53,
+          "pct": 9.8
+        }
+      },
+      "weight": 8.0
+    },
+    "hallucination_groundedness": {
+      "id": "hallucination_groundedness",
+      "label": "Hallucination Mitigation & Groundedness",
+      "pillar": "evals_observability_reliability",
+      "pillar_name": "Evals, Observability & Production Reliability",
+      "lane": "applied",
+      "patterns": [
+        "\\bhallucination(?:s)?\\b",
+        "\\bgroundedness\\b",
+        "\\bfaithfulness\\b",
+        "\\bfactuality\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 7,
+          "pct": 2.8
+        },
+        "tier1_agentic_applied": {
+          "count": 7,
+          "pct": 3.2
+        },
+        "frontier_top_tier": {
+          "count": 3,
+          "pct": 2.0
+        },
+        "all_corpus": {
+          "count": 13,
+          "pct": 2.4
+        }
+      },
+      "weight": 2.8
+    },
+    "observability_tracing": {
+      "id": "observability_tracing",
+      "label": "Observability, Tracing & Telemetry (OTel/Grafana/Datadog)",
+      "pillar": "evals_observability_reliability",
+      "pillar_name": "Evals, Observability & Production Reliability",
+      "lane": "core",
+      "patterns": [
+        "\\bobservability\\b",
+        "\\bopentelemetry\\b",
+        "\\bgrafana\\b",
+        "\\bdatadog\\b",
+        "\\bprometheus\\b",
+        "\\btelemetry\\b",
+        "\\bsession[- ]replay\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 96,
+          "pct": 38.6
+        },
+        "tier1_agentic_applied": {
+          "count": 86,
+          "pct": 39.8
+        },
+        "frontier_top_tier": {
+          "count": 42,
+          "pct": 28.0
+        },
+        "all_corpus": {
+          "count": 219,
+          "pct": 40.6
+        }
+      },
+      "weight": 38.6
+    },
+    "ai_eval_platforms": {
+      "id": "ai_eval_platforms",
+      "label": "AI Eval/Tracing Tools (LangSmith/Arize/Braintrust/W&B)",
+      "pillar": "evals_observability_reliability",
+      "pillar_name": "Evals, Observability & Production Reliability",
+      "lane": "applied",
+      "patterns": [
+        "\\blangsmith\\b",
+        "\\barize\\b",
+        "\\bphoenix\\b",
+        "\\bbraintrust\\b",
+        "\\bweights & biases\\b",
+        "\\bwandb\\b",
+        "\\bpromptfoo\\b",
+        "\\bragas\\b",
+        "\\btrulens\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 5,
+          "pct": 2.0
+        },
+        "tier1_agentic_applied": {
+          "count": 5,
+          "pct": 2.3
+        },
+        "frontier_top_tier": {
+          "count": 1,
+          "pct": 0.7
+        },
+        "all_corpus": {
+          "count": 10,
+          "pct": 1.9
+        }
+      },
+      "weight": 2.0
+    },
+    "experimentation_ab": {
+      "id": "experimentation_ab",
+      "label": "Experimentation, A/B Testing & Causal Inference",
+      "pillar": "evals_observability_reliability",
+      "pillar_name": "Evals, Observability & Production Reliability",
+      "lane": "applied",
+      "patterns": [
+        "\\ba/b testing\\b",
+        "\\ba/b test\\b",
+        "\\bexperimentation\\b",
+        "\\bbayesian\\b",
+        "\\bcuped\\b",
+        "\\bstatistical significance\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 36,
+          "pct": 14.5
+        },
+        "tier1_agentic_applied": {
+          "count": 31,
+          "pct": 14.4
+        },
+        "frontier_top_tier": {
+          "count": 12,
+          "pct": 8.0
+        },
+        "all_corpus": {
+          "count": 73,
+          "pct": 13.5
+        }
+      },
+      "weight": 14.5
+    },
+    "production_reliability_sla": {
+      "id": "production_reliability_sla",
+      "label": "Production Reliability, SLAs & p95/p99 Latency",
+      "pillar": "evals_observability_reliability",
+      "pillar_name": "Evals, Observability & Production Reliability",
+      "lane": "core",
+      "patterns": [
+        "\\bslas?\\b",
+        "\\bslos?\\b",
+        "\\bp9[59]\\b",
+        "\\blatency\\b",
+        "\\bproduction reliability\\b",
+        "\\bon[- ]call\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 67,
+          "pct": 26.9
+        },
+        "tier1_agentic_applied": {
+          "count": 61,
+          "pct": 28.2
+        },
+        "frontier_top_tier": {
+          "count": 38,
+          "pct": 25.3
+        },
+        "all_corpus": {
+          "count": 146,
+          "pct": 27.1
+        }
+      },
+      "weight": 26.9
+    },
+    "cicd_testing": {
+      "id": "cicd_testing",
+      "label": "CI/CD & Automated Testing",
+      "pillar": "evals_observability_reliability",
+      "pillar_name": "Evals, Observability & Production Reliability",
+      "lane": "core",
+      "patterns": [
+        "\\bci/cd\\b",
+        "\\bcontinuous integration\\b",
+        "\\bcontinuous deployment\\b",
+        "\\bautomated testing\\b",
+        "\\bunit tests?\\b",
+        "\\bintegration tests?\\b",
+        "\\bend[- ]to[- ]end testing\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 75,
+          "pct": 30.1
+        },
+        "tier1_agentic_applied": {
+          "count": 63,
+          "pct": 29.2
+        },
+        "frontier_top_tier": {
+          "count": 15,
+          "pct": 10.0
+        },
+        "all_corpus": {
+          "count": 181,
+          "pct": 33.6
+        }
+      },
+      "weight": 30.1
+    },
+    "pytorch": {
+      "id": "pytorch",
+      "label": "PyTorch",
+      "pillar": "inference_serving_post_training",
+      "pillar_name": "Inference, Model Serving & Post-Training",
+      "lane": "applied",
+      "patterns": [
+        "\\bpytorch\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 30,
+          "pct": 12.0
+        },
+        "tier1_agentic_applied": {
+          "count": 23,
+          "pct": 10.6
+        },
+        "frontier_top_tier": {
+          "count": 20,
+          "pct": 13.3
+        },
+        "all_corpus": {
+          "count": 66,
+          "pct": 12.2
+        }
+      },
+      "weight": 12.0
+    },
+    "fine_tuning_lora": {
+      "id": "fine_tuning_lora",
+      "label": "Fine-Tuning / LoRA / PEFT",
+      "pillar": "inference_serving_post_training",
+      "pillar_name": "Inference, Model Serving & Post-Training",
+      "lane": "post_training",
+      "patterns": [
+        "\\bfine[- ]tun(?:e|ed|ing)\\b",
+        "\\blora\\b",
+        "\\bqlora\\b",
+        "\\bpeft\\b",
+        "\\bsupervised fine[- ]tuning\\b",
+        "\\bsft\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 24,
+          "pct": 9.6
+        },
+        "tier1_agentic_applied": {
+          "count": 24,
+          "pct": 11.1
+        },
+        "frontier_top_tier": {
+          "count": 16,
+          "pct": 10.7
+        },
+        "all_corpus": {
+          "count": 44,
+          "pct": 8.2
+        }
+      },
+      "weight": 9.6
+    },
+    "post_training_rlhf": {
+      "id": "post_training_rlhf",
+      "label": "Post-Training / RLHF / DPO / Synthetic Data",
+      "pillar": "inference_serving_post_training",
+      "pillar_name": "Inference, Model Serving & Post-Training",
+      "lane": "post_training",
+      "patterns": [
+        "\\bpost[- ]training\\b",
+        "\\brlhf\\b",
+        "\\bdpo\\b",
+        "\\bgrpo\\b",
+        "\\bsynthetic data\\b",
+        "\\breward model(?:s|ing)?\\b",
+        "\\breinforcement learning\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 19,
+          "pct": 7.6
+        },
+        "tier1_agentic_applied": {
+          "count": 18,
+          "pct": 8.3
+        },
+        "frontier_top_tier": {
+          "count": 17,
+          "pct": 11.3
+        },
+        "all_corpus": {
+          "count": 36,
+          "pct": 6.7
+        }
+      },
+      "weight": 7.6
+    },
+    "inference_optimization": {
+      "id": "inference_optimization",
+      "label": "Model Serving & Inference Optimization",
+      "pillar": "inference_serving_post_training",
+      "pillar_name": "Inference, Model Serving & Post-Training",
+      "lane": "infra",
+      "patterns": [
+        "\\binference\\b",
+        "\\bmodel serving\\b",
+        "\\bthroughput\\b",
+        "\\btoken latency\\b",
+        "\\bkv cache\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 71,
+          "pct": 28.5
+        },
+        "tier1_agentic_applied": {
+          "count": 60,
+          "pct": 27.8
+        },
+        "frontier_top_tier": {
+          "count": 50,
+          "pct": 33.3
+        },
+        "all_corpus": {
+          "count": 148,
+          "pct": 27.5
+        }
+      },
+      "weight": 28.5
+    },
+    "vllm_triton": {
+      "id": "vllm_triton",
+      "label": "vLLM / SGLang / Triton / TensorRT-LLM",
+      "pillar": "inference_serving_post_training",
+      "pillar_name": "Inference, Model Serving & Post-Training",
+      "lane": "infra",
+      "patterns": [
+        "\\bvllm\\b",
+        "\\bsglang\\b",
+        "\\btriton\\b",
+        "\\btensorrt\\b",
+        "\\bllama\\.cpp\\b",
+        "\\btgi\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 15,
+          "pct": 6.0
+        },
+        "tier1_agentic_applied": {
+          "count": 14,
+          "pct": 6.5
+        },
+        "frontier_top_tier": {
+          "count": 11,
+          "pct": 7.3
+        },
+        "all_corpus": {
+          "count": 27,
+          "pct": 5.0
+        }
+      },
+      "weight": 6.0
+    },
+    "gpu_cuda": {
+      "id": "gpu_cuda",
+      "label": "GPUs / CUDA / Accelerators",
+      "pillar": "inference_serving_post_training",
+      "pillar_name": "Inference, Model Serving & Post-Training",
+      "lane": "infra",
+      "patterns": [
+        "\\bcuda\\b",
+        "\\bgpus?\\b",
+        "\\btpus?\\b",
+        "\\bnccl\\b",
+        "\\btriton kernels?\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 37,
+          "pct": 14.9
+        },
+        "tier1_agentic_applied": {
+          "count": 26,
+          "pct": 12.0
+        },
+        "frontier_top_tier": {
+          "count": 30,
+          "pct": 20.0
+        },
+        "all_corpus": {
+          "count": 79,
+          "pct": 14.7
+        }
+      },
+      "weight": 14.9
+    },
+    "quantization_distillation": {
+      "id": "quantization_distillation",
+      "label": "Quantization & Distillation",
+      "pillar": "inference_serving_post_training",
+      "pillar_name": "Inference, Model Serving & Post-Training",
+      "lane": "infra",
+      "patterns": [
+        "\\bquantization\\b",
+        "\\bdistillation\\b",
+        "\\bmodel compression\\b",
+        "\\bfp8\\b",
+        "\\bint8\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 10,
+          "pct": 4.0
+        },
+        "tier1_agentic_applied": {
+          "count": 7,
+          "pct": 3.2
+        },
+        "frontier_top_tier": {
+          "count": 6,
+          "pct": 4.0
+        },
+        "all_corpus": {
+          "count": 22,
+          "pct": 4.1
+        }
+      },
+      "weight": 4.0
+    },
+    "model_routing_cost": {
+      "id": "model_routing_cost",
+      "label": "Model Routing, Prompt Caching & Token Cost Control",
+      "pillar": "inference_serving_post_training",
+      "pillar_name": "Inference, Model Serving & Post-Training",
+      "lane": "applied",
+      "patterns": [
+        "\\bmodel routing\\b",
+        "\\bintelligent routing\\b",
+        "\\bprompt caching\\b",
+        "\\bsemantic caching\\b",
+        "\\binference spend\\b",
+        "\\btoken cost\\b",
+        "\\bcost optimization\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 16,
+          "pct": 6.4
+        },
+        "tier1_agentic_applied": {
+          "count": 15,
+          "pct": 6.9
+        },
+        "frontier_top_tier": {
+          "count": 8,
+          "pct": 5.3
+        },
+        "all_corpus": {
+          "count": 31,
+          "pct": 5.8
+        }
+      },
+      "weight": 6.4
+    },
+    "redis_caching": {
+      "id": "redis_caching",
+      "label": "Redis / Distributed Caching",
+      "pillar": "inference_serving_post_training",
+      "pillar_name": "Inference, Model Serving & Post-Training",
+      "lane": "core",
+      "patterns": [
+        "\\bredis\\b",
+        "\\bcaching\\b",
+        "\\bmemcached\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 25,
+          "pct": 10.0
+        },
+        "tier1_agentic_applied": {
+          "count": 25,
+          "pct": 11.6
+        },
+        "frontier_top_tier": {
+          "count": 7,
+          "pct": 4.7
+        },
+        "all_corpus": {
+          "count": 55,
+          "pct": 10.2
+        }
+      },
+      "weight": 10.0
+    },
+    "vector_databases": {
+      "id": "vector_databases",
+      "label": "Vector Databases (pgvector/Pinecone/Qdrant/Milvus/Azure AI Search)",
+      "pillar": "search_retrieval_ml",
+      "pillar_name": "Search, Retrieval, Ranking & Applied ML",
+      "lane": "applied",
+      "patterns": [
+        "\\bvector databases?\\b",
+        "\\bvector stores?\\b",
+        "\\bvector search\\b",
+        "\\bpgvector\\b",
+        "\\bpinecone\\b",
+        "\\bqdrant\\b",
+        "\\bweaviate\\b",
+        "\\bmilvus\\b",
+        "\\bchromadb\\b",
+        "\\bfaiss\\b",
+        "\\bazure ai search\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 30,
+          "pct": 12.0
+        },
+        "tier1_agentic_applied": {
+          "count": 30,
+          "pct": 13.9
+        },
+        "frontier_top_tier": {
+          "count": 5,
+          "pct": 3.3
+        },
+        "all_corpus": {
+          "count": 66,
+          "pct": 12.2
+        }
+      },
+      "weight": 12.0
+    },
+    "hybrid_search_engines": {
+      "id": "hybrid_search_engines",
+      "label": "Hybrid Search & Search Engines (Elasticsearch/OpenSearch)",
+      "pillar": "search_retrieval_ml",
+      "pillar_name": "Search, Retrieval, Ranking & Applied ML",
+      "lane": "applied",
+      "patterns": [
+        "\\bhybrid retrieval\\b",
+        "\\bhybrid search\\b",
+        "\\bhybrid vector\\b",
+        "\\belasticsearch\\b",
+        "\\bopensearch\\b",
+        "\\balgolia\\b",
+        "\\bbm25\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 11,
+          "pct": 4.4
+        },
+        "tier1_agentic_applied": {
+          "count": 11,
+          "pct": 5.1
+        },
+        "frontier_top_tier": {
+          "count": 2,
+          "pct": 1.3
+        },
+        "all_corpus": {
+          "count": 26,
+          "pct": 4.8
+        }
+      },
+      "weight": 4.4
+    },
+    "embeddings_semantic": {
+      "id": "embeddings_semantic",
+      "label": "Embeddings & Semantic Search",
+      "pillar": "search_retrieval_ml",
+      "pillar_name": "Search, Retrieval, Ranking & Applied ML",
+      "lane": "applied",
+      "patterns": [
+        "\\bembeddings?\\b",
+        "\\bsemantic search\\b",
+        "\\bsemantic chunking\\b",
+        "\\binformation retrieval\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 49,
+          "pct": 19.7
+        },
+        "tier1_agentic_applied": {
+          "count": 49,
+          "pct": 22.7
+        },
+        "frontier_top_tier": {
+          "count": 32,
+          "pct": 21.3
+        },
+        "all_corpus": {
+          "count": 93,
+          "pct": 17.3
+        }
+      },
+      "weight": 19.7
+    },
+    "reranking_cross_encoder": {
+      "id": "reranking_cross_encoder",
+      "label": "Reranking & Cross-Encoders",
+      "pillar": "search_retrieval_ml",
+      "pillar_name": "Search, Retrieval, Ranking & Applied ML",
+      "lane": "applied",
+      "patterns": [
+        "\\brerank(?:er|ing)?\\b",
+        "\\bcross[- ]encoders?\\b",
+        "\\bbi[- ]encoders?\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 3,
+          "pct": 1.2
+        },
+        "tier1_agentic_applied": {
+          "count": 3,
+          "pct": 1.4
+        },
+        "frontier_top_tier": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "all_corpus": {
+          "count": 6,
+          "pct": 1.1
+        }
+      },
+      "weight": 1.2
+    },
+    "ltr_boosting": {
+      "id": "ltr_boosting",
+      "label": "Learning-to-Rank / XGBoost / LightGBM",
+      "pillar": "search_retrieval_ml",
+      "pillar_name": "Search, Retrieval, Ranking & Applied ML",
+      "lane": "applied",
+      "patterns": [
+        "\\blearning[- ]to[- ]rank\\b",
+        "\\blambdamart\\b",
+        "\\bxgboost\\b",
+        "\\blightgbm\\b",
+        "\\bgradient boost(?:ed|ing)\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 2,
+          "pct": 0.8
+        },
+        "tier1_agentic_applied": {
+          "count": 2,
+          "pct": 0.9
+        },
+        "frontier_top_tier": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "all_corpus": {
+          "count": 4,
+          "pct": 0.7
+        }
+      },
+      "weight": 1.0
+    },
+    "recsys_personalization": {
+      "id": "recsys_personalization",
+      "label": "Recommendations & Personalization",
+      "pillar": "search_retrieval_ml",
+      "pillar_name": "Search, Retrieval, Ranking & Applied ML",
+      "lane": "applied",
+      "patterns": [
+        "\\brecommendation systems?\\b",
+        "\\brecsys\\b",
+        "\\bpersonalization\\b",
+        "\\buplift\\b",
+        "\\bcold[- ]start\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 21,
+          "pct": 8.4
+        },
+        "tier1_agentic_applied": {
+          "count": 21,
+          "pct": 9.7
+        },
+        "frontier_top_tier": {
+          "count": 2,
+          "pct": 1.3
+        },
+        "all_corpus": {
+          "count": 34,
+          "pct": 6.3
+        }
+      },
+      "weight": 8.4
+    },
+    "classical_ml_dl": {
+      "id": "classical_ml_dl",
+      "label": "Classical ML / Deep Learning (Scikit-Learn / NLP)",
+      "pillar": "search_retrieval_ml",
+      "pillar_name": "Search, Retrieval, Ranking & Applied ML",
+      "lane": "applied",
+      "patterns": [
+        "\\bscikit[- ]learn\\b",
+        "\\bsklearn\\b",
+        "\\bdeep learning\\b",
+        "\\bnlp\\b",
+        "\\bnatural language processing\\b",
+        "\\btransformers?\\b",
+        "\\bhugging ?face\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 55,
+          "pct": 22.1
+        },
+        "tier1_agentic_applied": {
+          "count": 53,
+          "pct": 24.5
+        },
+        "frontier_top_tier": {
+          "count": 39,
+          "pct": 26.0
+        },
+        "all_corpus": {
+          "count": 93,
+          "pct": 17.3
+        }
+      },
+      "weight": 22.1
+    },
+    "feature_engineering": {
+      "id": "feature_engineering",
+      "label": "Feature Engineering & Feature Stores",
+      "pillar": "search_retrieval_ml",
+      "pillar_name": "Search, Retrieval, Ranking & Applied ML",
+      "lane": "applied",
+      "patterns": [
+        "\\bfeature engineering\\b",
+        "\\bfeature stores?\\b",
+        "\\bfeast\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 11,
+          "pct": 4.4
+        },
+        "tier1_agentic_applied": {
+          "count": 10,
+          "pct": 4.6
+        },
+        "frontier_top_tier": {
+          "count": 0,
+          "pct": 0.0
+        },
+        "all_corpus": {
+          "count": 17,
+          "pct": 3.2
+        }
+      },
+      "weight": 4.4
+    },
+    "aws": {
+      "id": "aws",
+      "label": "AWS",
+      "pillar": "cloud_infra_platform",
+      "pillar_name": "Cloud, Containers & AI Platform Engineering",
+      "lane": "core",
+      "patterns": [
+        "\\baws\\b",
+        "\\bamazon web services\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 82,
+          "pct": 32.9
+        },
+        "tier1_agentic_applied": {
+          "count": 75,
+          "pct": 34.7
+        },
+        "frontier_top_tier": {
+          "count": 44,
+          "pct": 29.3
+        },
+        "all_corpus": {
+          "count": 188,
+          "pct": 34.9
+        }
+      },
+      "weight": 32.9
+    },
+    "gcp": {
+      "id": "gcp",
+      "label": "GCP / Google Cloud",
+      "pillar": "cloud_infra_platform",
+      "pillar_name": "Cloud, Containers & AI Platform Engineering",
+      "lane": "core",
+      "patterns": [
+        "\\bgcp\\b",
+        "\\bgoogle cloud\\b",
+        "\\bvertex ai\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 52,
+          "pct": 20.9
+        },
+        "tier1_agentic_applied": {
+          "count": 51,
+          "pct": 23.6
+        },
+        "frontier_top_tier": {
+          "count": 32,
+          "pct": 21.3
+        },
+        "all_corpus": {
+          "count": 106,
+          "pct": 19.7
+        }
+      },
+      "weight": 20.9
+    },
+    "azure": {
+      "id": "azure",
+      "label": "Microsoft Azure",
+      "pillar": "cloud_infra_platform",
+      "pillar_name": "Cloud, Containers & AI Platform Engineering",
+      "lane": "core",
+      "patterns": [
+        "\\bazure\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 45,
+          "pct": 18.1
+        },
+        "tier1_agentic_applied": {
+          "count": 41,
+          "pct": 19.0
+        },
+        "frontier_top_tier": {
+          "count": 28,
+          "pct": 18.7
+        },
+        "all_corpus": {
+          "count": 97,
+          "pct": 18.0
+        }
+      },
+      "weight": 18.1
+    },
+    "kubernetes": {
+      "id": "kubernetes",
+      "label": "Kubernetes (K8s / EKS / GKE)",
+      "pillar": "cloud_infra_platform",
+      "pillar_name": "Cloud, Containers & AI Platform Engineering",
+      "lane": "core",
+      "patterns": [
+        "\\bkubernetes\\b",
+        "\\bk8s\\b",
+        "\\beks\\b",
+        "\\bgke\\b",
+        "\\baks\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 70,
+          "pct": 28.1
+        },
+        "tier1_agentic_applied": {
+          "count": 61,
+          "pct": 28.2
+        },
+        "frontier_top_tier": {
+          "count": 23,
+          "pct": 15.3
+        },
+        "all_corpus": {
+          "count": 157,
+          "pct": 29.1
+        }
+      },
+      "weight": 28.1
+    },
+    "docker_containers": {
+      "id": "docker_containers",
+      "label": "Docker & Containers",
+      "pillar": "cloud_infra_platform",
+      "pillar_name": "Cloud, Containers & AI Platform Engineering",
+      "lane": "core",
+      "patterns": [
+        "\\bdocker\\b",
+        "\\bcontainers?\\b",
+        "\\bcontaineriz(?:ed|ation)\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 62,
+          "pct": 24.9
+        },
+        "tier1_agentic_applied": {
+          "count": 55,
+          "pct": 25.5
+        },
+        "frontier_top_tier": {
+          "count": 15,
+          "pct": 10.0
+        },
+        "all_corpus": {
+          "count": 164,
+          "pct": 30.4
+        }
+      },
+      "weight": 24.9
+    },
+    "terraform_iac": {
+      "id": "terraform_iac",
+      "label": "Terraform / IaC (CDK / Helm)",
+      "pillar": "cloud_infra_platform",
+      "pillar_name": "Cloud, Containers & AI Platform Engineering",
+      "lane": "core",
+      "patterns": [
+        "\\bterraform\\b",
+        "\\binfrastructure[- ]as[- ]code\\b",
+        "\\biac\\b",
+        "\\baws cdk\\b",
+        "\\bhelm\\b",
+        "\\bpulumi\\b",
+        "\\bbicep\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 39,
+          "pct": 15.7
+        },
+        "tier1_agentic_applied": {
+          "count": 31,
+          "pct": 14.4
+        },
+        "frontier_top_tier": {
+          "count": 10,
+          "pct": 6.7
+        },
+        "all_corpus": {
+          "count": 105,
+          "pct": 19.5
+        }
+      },
+      "weight": 15.7
+    },
+    "microservices": {
+      "id": "microservices",
+      "label": "Microservices Architecture",
+      "pillar": "cloud_infra_platform",
+      "pillar_name": "Cloud, Containers & AI Platform Engineering",
+      "lane": "core",
+      "patterns": [
+        "\\bmicroservices?\\b",
+        "\\bservice[- ]oriented\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 32,
+          "pct": 12.9
+        },
+        "tier1_agentic_applied": {
+          "count": 31,
+          "pct": 14.4
+        },
+        "frontier_top_tier": {
+          "count": 8,
+          "pct": 5.3
+        },
+        "all_corpus": {
+          "count": 71,
+          "pct": 13.2
+        }
+      },
+      "weight": 12.9
+    },
+    "kafka_event_driven": {
+      "id": "kafka_event_driven",
+      "label": "Event-Driven Systems / Kafka / PubSub / Queues",
+      "pillar": "cloud_infra_platform",
+      "pillar_name": "Cloud, Containers & AI Platform Engineering",
+      "lane": "core",
+      "patterns": [
+        "\\bkafka\\b",
+        "\\bevent[- ]driven\\b",
+        "\\bpub/?sub\\b",
+        "\\brabbitmq\\b",
+        "\\bsqs\\b",
+        "\\bsns\\b",
+        "\\bevent hub(?:s)?\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 33,
+          "pct": 13.3
+        },
+        "tier1_agentic_applied": {
+          "count": 28,
+          "pct": 13.0
+        },
+        "frontier_top_tier": {
+          "count": 5,
+          "pct": 3.3
+        },
+        "all_corpus": {
+          "count": 83,
+          "pct": 15.4
+        }
+      },
+      "weight": 13.3
+    },
+    "databases_postgres": {
+      "id": "databases_postgres",
+      "label": "PostgreSQL / NoSQL (DynamoDB / MongoDB)",
+      "pillar": "cloud_infra_platform",
+      "pillar_name": "Cloud, Containers & AI Platform Engineering",
+      "lane": "core",
+      "patterns": [
+        "\\bpostgres(?:ql)?\\b",
+        "\\bdynamodb\\b",
+        "\\bmongodb\\b",
+        "\\bcosmos db\\b",
+        "\\bnosql\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 27,
+          "pct": 10.8
+        },
+        "tier1_agentic_applied": {
+          "count": 25,
+          "pct": 11.6
+        },
+        "frontier_top_tier": {
+          "count": 2,
+          "pct": 1.3
+        },
+        "all_corpus": {
+          "count": 83,
+          "pct": 15.4
+        }
+      },
+      "weight": 10.8
+    },
+    "managed_ai_cloud": {
+      "id": "managed_ai_cloud",
+      "label": "Managed AI Platforms (Bedrock / SageMaker / Vertex / Azure OpenAI)",
+      "pillar": "cloud_infra_platform",
+      "pillar_name": "Cloud, Containers & AI Platform Engineering",
+      "lane": "applied",
+      "patterns": [
+        "\\bbedrock\\b",
+        "\\bsagemaker\\b",
+        "\\bvertex ai\\b",
+        "\\bazure openai\\b",
+        "\\baws lambda\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 35,
+          "pct": 14.1
+        },
+        "tier1_agentic_applied": {
+          "count": 34,
+          "pct": 15.7
+        },
+        "frontier_top_tier": {
+          "count": 7,
+          "pct": 4.7
+        },
+        "all_corpus": {
+          "count": 58,
+          "pct": 10.8
+        }
+      },
+      "weight": 14.1
+    },
+    "multi_tenant": {
+      "id": "multi_tenant",
+      "label": "Multi-Tenant SaaS Architecture",
+      "pillar": "cloud_infra_platform",
+      "pillar_name": "Cloud, Containers & AI Platform Engineering",
+      "lane": "core",
+      "patterns": [
+        "\\bmulti[- ]tenant\\b",
+        "\\btenant isolation\\b",
+        "\\bsaas\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 20,
+          "pct": 8.0
+        },
+        "tier1_agentic_applied": {
+          "count": 19,
+          "pct": 8.8
+        },
+        "frontier_top_tier": {
+          "count": 9,
+          "pct": 6.0
+        },
+        "all_corpus": {
+          "count": 59,
+          "pct": 10.9
+        }
+      },
+      "weight": 8.0
+    },
+    "spark_pyspark": {
+      "id": "spark_pyspark",
+      "label": "Apache Spark / PySpark",
+      "pillar": "data_pipelines",
+      "pillar_name": "Data Engineering & ML Pipelines",
+      "lane": "data",
+      "patterns": [
+        "\\bpyspark\\b",
+        "\\bapache spark\\b",
+        "\\bspark\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 25,
+          "pct": 10.0
+        },
+        "tier1_agentic_applied": {
+          "count": 19,
+          "pct": 8.8
+        },
+        "frontier_top_tier": {
+          "count": 6,
+          "pct": 4.0
+        },
+        "all_corpus": {
+          "count": 45,
+          "pct": 8.3
+        }
+      },
+      "weight": 10.0
+    },
+    "databricks": {
+      "id": "databricks",
+      "label": "Databricks",
+      "pillar": "data_pipelines",
+      "pillar_name": "Data Engineering & ML Pipelines",
+      "lane": "data",
+      "patterns": [
+        "\\bdatabricks\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 15,
+          "pct": 6.0
+        },
+        "tier1_agentic_applied": {
+          "count": 13,
+          "pct": 6.0
+        },
+        "frontier_top_tier": {
+          "count": 5,
+          "pct": 3.3
+        },
+        "all_corpus": {
+          "count": 29,
+          "pct": 5.4
+        }
+      },
+      "weight": 6.0
+    },
+    "snowflake": {
+      "id": "snowflake",
+      "label": "Snowflake",
+      "pillar": "data_pipelines",
+      "pillar_name": "Data Engineering & ML Pipelines",
+      "lane": "data",
+      "patterns": [
+        "\\bsnowflake\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 12,
+          "pct": 4.8
+        },
+        "tier1_agentic_applied": {
+          "count": 9,
+          "pct": 4.2
+        },
+        "frontier_top_tier": {
+          "count": 11,
+          "pct": 7.3
+        },
+        "all_corpus": {
+          "count": 25,
+          "pct": 4.6
+        }
+      },
+      "weight": 4.8
+    },
+    "airflow_orchestration": {
+      "id": "airflow_orchestration",
+      "label": "Airflow / Dagster / Prefect / Ray / Workflow Orchestration",
+      "pillar": "data_pipelines",
+      "pillar_name": "Data Engineering & ML Pipelines",
+      "lane": "data",
+      "patterns": [
+        "\\bairflow\\b",
+        "\\bdagster\\b",
+        "\\bprefect\\b",
+        "\\btemporal\\b",
+        "\\bray\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 26,
+          "pct": 10.4
+        },
+        "tier1_agentic_applied": {
+          "count": 20,
+          "pct": 9.3
+        },
+        "frontier_top_tier": {
+          "count": 7,
+          "pct": 4.7
+        },
+        "all_corpus": {
+          "count": 45,
+          "pct": 8.3
+        }
+      },
+      "weight": 10.4
+    },
+    "streaming_pipelines": {
+      "id": "streaming_pipelines",
+      "label": "Streaming & Real-Time Data Pipelines",
+      "pillar": "data_pipelines",
+      "pillar_name": "Data Engineering & ML Pipelines",
+      "lane": "data",
+      "patterns": [
+        "\\bstreaming\\b",
+        "\\bflink\\b",
+        "\\breal[- ]time pipelines?\\b",
+        "\\bdata pipelines?\\b",
+        "\\betl\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 49,
+          "pct": 19.7
+        },
+        "tier1_agentic_applied": {
+          "count": 45,
+          "pct": 20.8
+        },
+        "frontier_top_tier": {
+          "count": 19,
+          "pct": 12.7
+        },
+        "all_corpus": {
+          "count": 118,
+          "pct": 21.9
+        }
+      },
+      "weight": 19.7
+    },
+    "e2e_ownership": {
+      "id": "e2e_ownership",
+      "label": "0-to-1 & End-to-End Production Ownership",
+      "pillar": "senior_staff_scope",
+      "pillar_name": "Senior / Staff Scope, Leadership & Governance",
+      "lane": "leadership",
+      "patterns": [
+        "\\b0[- ]to[- ]1\\b",
+        "\\bzero[- ]to[- ]one\\b",
+        "\\bend[- ]to[- ]end\\b",
+        "\\bowned\\b",
+        "\\bproductionize\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 91,
+          "pct": 36.5
+        },
+        "tier1_agentic_applied": {
+          "count": 84,
+          "pct": 38.9
+        },
+        "frontier_top_tier": {
+          "count": 60,
+          "pct": 40.0
+        },
+        "all_corpus": {
+          "count": 210,
+          "pct": 39.0
+        }
+      },
+      "weight": 36.5
+    },
+    "design_docs_rfcs": {
+      "id": "design_docs_rfcs",
+      "label": "Architecture RFCs & Technical Design Docs",
+      "pillar": "senior_staff_scope",
+      "pillar_name": "Senior / Staff Scope, Leadership & Governance",
+      "lane": "leadership",
+      "patterns": [
+        "\\bdesign docs?\\b",
+        "\\bdesign proposals?\\b",
+        "\\brfcs?\\b",
+        "\\btechnical direction\\b",
+        "\\bdesign reviews?\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 71,
+          "pct": 28.5
+        },
+        "tier1_agentic_applied": {
+          "count": 64,
+          "pct": 29.6
+        },
+        "frontier_top_tier": {
+          "count": 35,
+          "pct": 23.3
+        },
+        "all_corpus": {
+          "count": 134,
+          "pct": 24.9
+        }
+      },
+      "weight": 28.5
+    },
+    "cross_functional_alignment": {
+      "id": "cross_functional_alignment",
+      "label": "Cross-Functional / Cross-Org Alignment",
+      "pillar": "senior_staff_scope",
+      "pillar_name": "Senior / Staff Scope, Leadership & Governance",
+      "lane": "leadership",
+      "patterns": [
+        "\\bcross[- ]functional\\b",
+        "\\bcross[- ]org(?:anizational)?\\b",
+        "\\bstakeholders?\\b",
+        "\\bproduct and engineering\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 112,
+          "pct": 45.0
+        },
+        "tier1_agentic_applied": {
+          "count": 102,
+          "pct": 47.2
+        },
+        "frontier_top_tier": {
+          "count": 58,
+          "pct": 38.7
+        },
+        "all_corpus": {
+          "count": 214,
+          "pct": 39.7
+        }
+      },
+      "weight": 45.0
+    },
+    "mentoring_tech_lead": {
+      "id": "mentoring_tech_lead",
+      "label": "Mentoring & Raising Engineering Standards",
+      "pillar": "senior_staff_scope",
+      "pillar_name": "Senior / Staff Scope, Leadership & Governance",
+      "lane": "leadership",
+      "patterns": [
+        "\\bmentor(?:ed|ing)?\\b",
+        "\\btechnical leadership\\b",
+        "\\bengineering standards\\b",
+        "\\bcode reviews?\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 141,
+          "pct": 56.6
+        },
+        "tier1_agentic_applied": {
+          "count": 124,
+          "pct": 57.4
+        },
+        "frontier_top_tier": {
+          "count": 66,
+          "pct": 44.0
+        },
+        "all_corpus": {
+          "count": 269,
+          "pct": 49.9
+        }
+      },
+      "weight": 56.6
+    },
+    "scale_enterprise": {
+      "id": "scale_enterprise",
+      "label": "High-Scale / Enterprise / Millions of Users or Events",
+      "pillar": "senior_staff_scope",
+      "pillar_name": "Senior / Staff Scope, Leadership & Governance",
+      "lane": "leadership",
+      "patterns": [
+        "\\benterprise\\b",
+        "\\bhigh[- ]scale\\b",
+        "\\blarge[- ]scale\\b",
+        "\\bmillions of\\b",
+        "\\bqps\\b",
+        "\\btps\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 169,
+          "pct": 67.9
+        },
+        "tier1_agentic_applied": {
+          "count": 145,
+          "pct": 67.1
+        },
+        "frontier_top_tier": {
+          "count": 109,
+          "pct": 72.7
+        },
+        "all_corpus": {
+          "count": 332,
+          "pct": 61.6
+        }
+      },
+      "weight": 67.9
+    },
+    "business_revenue_impact": {
+      "id": "business_revenue_impact",
+      "label": "Quantified Business / Revenue / ROI Impact",
+      "pillar": "senior_staff_scope",
+      "pillar_name": "Senior / Staff Scope, Leadership & Governance",
+      "lane": "leadership",
+      "patterns": [
+        "\\$[0-9]+",
+        "\\barr\\b",
+        "\\bgmv\\b",
+        "\\brevenue\\b",
+        "\\bconversion\\b",
+        "\\bcustomer impact\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 153,
+          "pct": 61.4
+        },
+        "tier1_agentic_applied": {
+          "count": 134,
+          "pct": 62.0
+        },
+        "frontier_top_tier": {
+          "count": 88,
+          "pct": 58.7
+        },
+        "all_corpus": {
+          "count": 323,
+          "pct": 59.9
+        }
+      },
+      "weight": 61.4
+    },
+    "security_governance_compliance": {
+      "id": "security_governance_compliance",
+      "label": "AI Security, Privacy, Governance & Compliance",
+      "pillar": "senior_staff_scope",
+      "pillar_name": "Senior / Staff Scope, Leadership & Governance",
+      "lane": "leadership",
+      "patterns": [
+        "\\bsecurity\\b",
+        "\\bgovernance\\b",
+        "\\bcompliance\\b",
+        "\\bprivacy\\b",
+        "\\bsoc ?2\\b",
+        "\\bhipaa\\b",
+        "\\bpii\\b",
+        "\\brbac\\b"
+      ],
+      "slices": {
+        "tier1_staff_senior_ai": {
+          "count": 164,
+          "pct": 65.9
+        },
+        "tier1_agentic_applied": {
+          "count": 142,
+          "pct": 65.7
+        },
+        "frontier_top_tier": {
+          "count": 72,
+          "pct": 48.0
+        },
+        "all_corpus": {
+          "count": 321,
+          "pct": 59.6
+        }
+      },
+      "weight": 65.9
+    }
+  }
+}
