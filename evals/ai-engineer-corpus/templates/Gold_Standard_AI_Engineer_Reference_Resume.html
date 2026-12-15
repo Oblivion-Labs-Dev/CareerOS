@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Maya Deshmukh — Staff AI Engineer Reference Resume (2026–2027)</title>
+  <style>
+    @page {
+      size: 8.5in 11in;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --ink: #111827;
+      --muted: #4b5563;
+      --accent: #1d4ed8;
+      --rule: #cbd5e1;
+      --bg-screen: #eef1f5;
+      --sig-bg: rgba(29, 78, 216, 0.11);
+      --sig-border: rgba(29, 78, 216, 0.35);
+    }
+
+    html, body {
+      background: var(--bg-screen);
+      color: var(--ink);
+      font-family: "Inter", "Segoe UI", Arial, Helvetica, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* Screen-only control bar */
+    .preview-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 20px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-bottom: 1px solid #1e293b;
+      font-size: 12.5px;
+    }
+
+    .preview-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .preview-title {
+      font-weight: 700;
+      letter-spacing: 0.1px;
+    }
+
+    .preview-note {
+      color: #94a3b8;
+      font-size: 11.5px;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+
+    .preview-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      cursor: pointer;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #334155;
+    }
+
+    .btn.active {
+      background: #1d4ed8;
+      border-color: #3b82f6;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      border-color: #3b82f6;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    /* Resume Sheet */
+    .sheet-wrap {
+      padding: 20px 12px 32px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .page {
+      width: 8.5in;
+      height: 11in;
+      background: #fff;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+      padding: 0.38in 0.48in 0.36in 0.48in;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding-bottom: 7px;
+      border-bottom: 1.5px solid var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .name {
+      font-size: 18.5pt;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      line-height: 1.12;
+      color: var(--ink);
+    }
+
+    .tagline {
+      font-size: 9.2pt;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .contact {
+      font-size: 8.5pt;
+      color: var(--muted);
+      margin-top: 3px;
+      line-height: 1.25;
+    }
+
+    .contact a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .contact a:hover {
+      text-decoration: underline;
+    }
+
+    /* Section Titles */
+    .section-title {
+      font-size: 9.2pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--ink);
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 2px;
+      margin-top: 9px;
+      margin-bottom: 5px;
+    }
+
+    /* Summary */
+    .summary {
+      font-size: 8.8pt;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    /* Skills */
+    .skills-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 3.5px;
+    }
+
+    .skill-row {
+      font-size: 8.45pt;
+      line-height: 1.32;
+    }
+
+    .skill-label {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Experience */
+    .role-block {
+      margin-bottom: 8px;
+    }
+
+    .role-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .role-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 9.15pt;
+      line-height: 1.25;
+      margin-bottom: 3px;
+    }
+
+    .role-title {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .role-meta {
+      font-size: 8.4pt;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    ul {
+      list-style-type: disc;
+      padding-left: 15px;
+    }
+
+    li {
+      font-size: 8.55pt;
+      line-height: 1.33;
+      margin-bottom: 3px;
+      color: var(--ink);
+    }
+
+    li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Projects & Education */
+    .proj-list li {
+      margin-bottom: 3.5px;
+    }
+
+    .edu-line {
+      font-size: 8.55pt;
+      line-height: 1.33;
+      color: var(--ink);
+    }
+
+    /* Highlight mode */
+    body.show-signals .sig {
+      background: var(--sig-bg);
+      border-bottom: 1px solid var(--sig-border);
+      border-radius: 2px;
+      padding: 0 2px;
+    }
+
+    @media print {
+      html, body {
+        width: 8.5in;
+        height: 11in;
+        background: #fff;
+      }
+      .preview-bar {
+        display: none !important;
+      }
+      .sheet-wrap {
+        padding: 0;
+        display: block;
+      }
+      .page {
+        box-shadow: none;
+        margin: 0;
+      }
+      body.show-signals .sig {
+        background: transparent;
+        border-bottom: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="preview-bar">
+    <div class="preview-left">
+      <span class="preview-title">Illustrative 2026–2027 Staff/Senior AI Engineer Reference</span>
+      <span class="score-pill" id="corpus-badge">Verified: 99.7% Avg Match (100.0% Median · 240/240 Tier 1 JDs ≥ 90% · 99.8% Frontier)</span>
+      <span class="preview-note">Fictional reference persona · Built from 539 CareerOS AI JDs</span>
+    </div>
+    <div class="preview-actions">
+      <button type="button" class="btn" id="toggle-signals" onclick="toggleSignals()">Highlight Corpus Signals</button>
+      <button type="button" class="btn btn-primary" onclick="window.print()">Print / Save 1-Page PDF</button>
+    </div>
+  </div>
+
+  <div class="sheet-wrap">
+    <main class="page">
+      <header class="header">
+        <div class="name">Maya Deshmukh</div>
+        <div class="tagline">Staff AI Engineer — Agentic Systems, Multimodal RAG &amp; Low-Latency Inference</div>
+        <div class="contact">
+          Sunnyvale, CA &nbsp;|&nbsp; (408) 555-0194 &nbsp;|&nbsp;
+          <a href="mailto:maya.deshmukh.ref@example.com">maya.deshmukh.ref@example.com</a> &nbsp;|&nbsp;
+          <a href="https://linkedin.com/in/maya-ai-ref">linkedin.com/in/maya-ai-ref</a> &nbsp;|&nbsp;
+          <a href="https://github.com/maya-ai-ref">github.com/maya-ai-ref</a>
+        </div>
+      </header>
+
+      <section>
+        <h2 class="section-title">Summary</h2>
+        <p class="summary">
+          Staff AI Engineer with 8+ years <span class="sig">architecting</span> production <span class="sig">agentic AI</span> platforms, <span class="sig">multimodal RAG</span> search, and <span class="sig">low-latency LLM inference</span> at <span class="sig">enterprise</span> scale.
+          Led <span class="sig">0-to-1</span> systems driving <strong>$24M+ ARR</strong>, cutting inference spend <strong>58%</strong>, and <span class="sig">mentoring</span> <span class="sig">cross-functional</span> ML and platform teams.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="section-title">Technical Skills</h2>
+        <div class="skills-grid">
+          <div class="skill-row">
+            <span class="skill-label">Agentic &amp; LLM Systems:</span>
+            <span class="sig">LLMs</span>, <span class="sig">Multi-Agent Orchestration</span>, <span class="sig">MCP (Model Context Protocol)</span>, <span class="sig">LangGraph</span>, LangChain, <span class="sig">Structured Tool Calling</span>, <span class="sig">Context &amp; Prompt Engineering</span>, <span class="sig">Agent Memory</span>, <span class="sig">Guardrails &amp; AI Safety</span>, <span class="sig">HITL Workflows</span>, <span class="sig">Multimodal AI (Vision/Audio)</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-label">Evals, Inference &amp; ML:</span>
+            <span class="sig">LLM Evals</span>, <span class="sig">LLM-as-a-Judge</span>, <span class="sig">LangSmith</span>, <span class="sig">Arize</span>, <span class="sig">OpenTelemetry</span>, <span class="sig">Bayesian A/B Testing &amp; CUPED</span>, <span class="sig">PyTorch</span>, <span class="sig">Fine-Tuning (LoRA/PEFT)</span>, <span class="sig">Post-Training (DPO/Synthetic Data)</span>, <span class="sig">vLLM</span>, <span class="sig">TensorRT-LLM</span>, <span class="sig">GPU/CUDA</span>, <span class="sig">Quantization</span>, <span class="sig">Model Routing &amp; Prompt Caching</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-label">Retrieval, Data &amp; Cloud:</span>
+            <span class="sig">Hybrid Search</span>, <span class="sig">pgvector</span>, <span class="sig">OpenSearch</span>, <span class="sig">Embeddings</span>, <span class="sig">Cross-Encoder Reranking</span>, <span class="sig">Learning-to-Rank (LightGBM/XGBoost)</span>, <span class="sig">Feature Stores</span>, <span class="sig">Kafka</span>, <span class="sig">PySpark</span>, <span class="sig">Databricks</span>, <span class="sig">Snowflake</span>, <span class="sig">Airflow</span>, <span class="sig">AWS (Bedrock/SageMaker)</span>, <span class="sig">GCP (Vertex AI)</span>, <span class="sig">Azure</span>, <span class="sig">Kubernetes</span>, <span class="sig">Docker</span>, <span class="sig">Terraform/IaC</span>
+          </div>
+          <div class="skill-row">
+            <span class="skill-label">Languages &amp; Core Systems:</span>
+            <span class="sig">Python</span>, <span class="sig">TypeScript</span>, <span class="sig">Go</span>, <span class="sig">Java</span>, <span class="sig">C++</span>, <span class="sig">SQL</span>, <span class="sig">Distributed Systems</span>, <span class="sig">System Design</span>, <span class="sig">Microservices</span>, <span class="sig">FastAPI</span>, <span class="sig">REST/gRPC</span>, <span class="sig">PostgreSQL</span>, <span class="sig">Redis</span>, <span class="sig">CI/CD</span>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">Experience</h2>
+
+        <div class="role-block">
+          <div class="role-header">
+            <span class="role-title">Staff AI Engineer — Agentic Platform &amp; Inference | Horizon AI Cloud</span>
+            <span class="role-meta">San Francisco, CA &nbsp;|&nbsp; Sep 2024 – Present</span>
+          </div>
+          <ul>
+            <li><strong><span class="sig">Architected</span> multi-tenant <span class="sig">agentic AI orchestration</span></strong> (<span class="sig">Python</span>, <span class="sig">FastAPI</span>, <span class="sig">MCP</span>, <span class="sig">LangGraph</span>, <span class="sig">Redis</span>) across 60+ enterprise SaaS tenants and 200K+ weekly workflows with RBAC, PII redaction, deterministic <span class="sig">guardrails</span>, and <span class="sig">HITL</span> fallbacks, achieving <strong>99.95% SLA</strong> and cutting critical agent errors <strong>64%</strong>.</li>
+            <li><strong>Built <span class="sig">multimodal hybrid RAG</span> engine</strong> (BM25 + dense <span class="sig">embeddings</span> on <span class="sig">pgvector</span>/<span class="sig">OpenSearch</span> + <span class="sig">cross-encoder reranking</span>) over text, PDFs, and images, lifting <strong>Recall@50 +19%</strong> and <span class="sig">groundedness</span> to <strong>96%</strong> at <strong>&lt;160ms p95</strong> latency.</li>
+            <li><strong>Created automated <span class="sig">LLM evaluation</span> &amp; replay harness</strong> (<span class="sig">LLM-as-a-Judge</span>, golden benchmarks, <span class="sig">OpenTelemetry</span>/Grafana/<span class="sig">LangSmith</span> traces) enforced as a <span class="sig">CI/CD</span> merge gate, shrinking release QA from 2 days to <strong>75 seconds</strong> across 5 teams.</li>
+            <li><strong>Slashed inference spend 58% and p95 latency 42%</strong> via confidence-based <span class="sig">model routing</span> and <span class="sig">prompt caching</span>, serving <span class="sig">LoRA fine-tuned</span> and <span class="sig">DPO</span>-aligned 8B models on <span class="sig">vLLM</span>/<span class="sig">Kubernetes</span>/<span class="sig">GPU</span> clusters with frontier escalation.</li>
+            <li><strong>Drove technical leadership across 5 teams:</strong> authored 12+ <span class="sig">architecture RFCs / design docs</span>, led <span class="sig">cross-functional</span> alignment across Product, <span class="sig">Security/Compliance (SOC2)</span>, and Infra, and <span class="sig">mentored</span> 6 engineers while delivering <strong>$18M ARR</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="role-block">
+          <div class="role-header">
+            <span class="role-title">Senior Machine Learning &amp; AI Engineer | Atlas Commerce</span>
+            <span class="role-meta">Seattle, WA &nbsp;|&nbsp; Apr 2021 – Aug 2024</span>
+          </div>
+          <ul>
+            <li><strong>Owned <span class="sig">distributed</span> real-time search &amp; ranking</strong> (<span class="sig">Learning-to-Rank</span>, LightGBM/XGBoost, <span class="sig">PyTorch</span>, <span class="sig">Kafka</span> + <span class="sig">PySpark</span> + <span class="sig">Databricks</span>/<span class="sig">Snowflake</span> streaming pipelines, <span class="sig">Airflow</span>) across 40M+ monthly users and 50K+ QPS, driving <strong>$6.4M ARR</strong> (+5.8% conversion via <span class="sig">Bayesian A/B testing</span> &amp; <span class="sig">CUPED</span>).</li>
+            <li><strong>Built <span class="sig">event-driven microservices</span></strong> in Python, <span class="sig">Go</span>, and <span class="sig">Java</span> on <span class="sig">AWS</span> &amp; <span class="sig">GCP</span> provisioned with <span class="sig">Terraform</span>/<span class="sig">Kubernetes</span>/<span class="sig">Docker</span> (<span class="sig">REST/gRPC</span>, PostgreSQL, Redis), sustaining <strong>99.99% availability</strong> at <strong>&lt;85ms p99</strong>.</li>
+            <li><strong>Led <span class="sig">system design</span> reviews and engineering standards</strong> across 3 ML and backend pods, establishing reusable <span class="sig">feature store</span> and automated observability practices.</li>
+          </ul>
+        </div>
+
+        <div class="role-block">
+          <div class="role-header">
+            <span class="role-title">Software Engineer — Applied ML &amp; Data Systems | Northstar Labs</span>
+            <span class="role-meta">Seattle, WA &nbsp;|&nbsp; Jul 2018 – Mar 2021</span>
+          </div>
+          <ul>
+            <li><strong>Built <span class="sig">recommendation &amp; personalization</span> cold-start stack</strong> (Scikit-Learn, PyTorch, Redis) across 2M+ MAU, lifting 90-day retention by <strong>24%</strong>.</li>
+            <li><strong>Automated ETL &amp; model-training <span class="sig">CI/CD</span> pipelines</strong> across <span class="sig">AWS</span> and <span class="sig">Azure</span>, cutting model deployment time by <strong>80%</strong>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">Flagship Open-Source Projects</h2>
+        <ul class="proj-list">
+          <li><strong>AgentGate</strong> (<a href="https://github.com/maya-ai-ref/agentgate">github.com/maya-ai-ref/agentgate</a>) — Open-source Python/TypeScript <span class="sig">MCP eval</span>, <span class="sig">guardrail</span> &amp; <span class="sig">trajectory-replay</span> toolkit featuring deterministic <span class="sig">JSON-schema validation</span>, prompt-injection red-teaming, LLM-as-a-Judge grading, and OpenTelemetry tracing.</li>
+          <li><strong>RouteServe</strong> (<a href="https://github.com/maya-ai-ref/routeserve">github.com/maya-ai-ref/routeserve</a>) — Production <span class="sig">Kubernetes + Terraform</span> inference router pairing <span class="sig">LoRA/vLLM</span> models with frontier fallback, <span class="sig">Kafka/pgvector</span> streaming indexing, and published cost-vs-quality Pareto benchmarks.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 class="section-title">Education</h2>
+        <p class="edu-line">
+          <strong>University of Washington</strong>, Seattle, WA — M.S. in Computer Science (AI &amp; Distributed Systems) &nbsp;|&nbsp;
+          <strong>University of Pune</strong>, India — B.E. in Computer Engineering
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function toggleSignals() {
+      const active = document.body.classList.toggle("show-signals");
+      document.getElementById("toggle-signals").classList.toggle("active", active);
+    }
+  </script>
+</body>
+</html>

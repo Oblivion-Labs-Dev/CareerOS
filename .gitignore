@@ -90,6 +90,12 @@ templates/
 apps/web/public/resumes/
 evals/resume/results/
 
+# AI Engineer corpus raw JD dump & personal resume review reports (regenerable / private)
+evals/ai-engineer-corpus/corpus/ai_engineer_jds.jsonl
+evals/ai-engineer-corpus/reports/
+!evals/ai-engineer-corpus/templates/
+!evals/ai-engineer-corpus/templates/*
+
 # Playwright test-run screenshots/artifacts (throwaway, like playwright-report/)
 apps/web/e2e/.artifacts/
 apps/web/e2e/screenshots/
