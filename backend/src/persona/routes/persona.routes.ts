@@ -1,0 +1,17 @@
+export const PERSONA_ROUTES = {
+  BASE: 'persona',
+  PROFILES: 'profiles',
+  PROFILE_BY_ID: 'profiles/:candidateProfileId',
+  WORK_EXPERIENCE: 'profiles/:candidateProfileId/work-experience',
+  WORK_EXPERIENCE_BY_ID: 'profiles/:candidateProfileId/work-experience/:workExperienceEntryId',
+  EDUCATION: 'profiles/:candidateProfileId/education',
+  EDUCATION_BY_ID: 'profiles/:candidateProfileId/education/:educationEntryId',
+  SKILLS: 'profiles/:candidateProfileId/skills',
+  SKILL_BY_ID: 'profiles/:candidateProfileId/skills/:skillEntryId',
+  PROJECTS: 'profiles/:candidateProfileId/projects',
+  PROJECT_BY_ID: 'profiles/:candidateProfileId/projects/:projectEntryId',
+  CERTIFICATIONS: 'profiles/:candidateProfileId/certifications',
+  CERTIFICATION_BY_ID: 'profiles/:candidateProfileId/certifications/:certificationEntryId',
+  RESUME_FILES: 'profiles/:candidateProfileId/resume-files',
+  RESUME_FILE_BY_ID: 'profiles/:candidateProfileId/resume-files/:resumeFileId',
+} as const;
