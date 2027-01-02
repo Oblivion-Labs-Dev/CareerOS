@@ -21,9 +21,12 @@ const PROMPT_WAIT_SEC = 30;
 const CODE_POLL_TIMEOUT_SEC = 150;
 const CODE_POLL_INTERVAL_MS = 2500;
 
-// Gmail App Password — stored in environment (same as CareerOS)
-const GMAIL_USER = process.env.GMAIL_USER ?? 's.l.suryawanshi4@gmail.com';
-const GMAIL_APP_PASSWORD = process.env.GMAIL_APP_PASSWORD ?? 'kxds fpqn rvxn jkva';
+// Optional fallback IMAP credentials (env only — never hardcoded)
+const GMAIL_USER = process.env.GMAIL_USER ?? '';
+const GMAIL_APP_PASSWORD = process.env.GMAIL_APP_PASSWORD ?? '';
+// Option A: zero-cost Cloudflare Email Worker -> stateless cloud OTP relay
+const CAREEROS_RELAY_URL = (process.env.CAREEROS_RELAY_URL ?? '').replace(/\/+$/, '');
+const CAREEROS_ACCOUNT_TOKEN = process.env.CAREEROS_ACCOUNT_TOKEN ?? '';
 
 @Injectable()
 export class GreenhouseVerificationService {
@@ -45,7 +48,7 @@ export class GreenhouseVerificationService {
       return false;
     }
 
-    this.logger.log(`Greenhouse security code prompt detected for ${companyName}. Polling Gmail...`);
+    this.logger.log(`Greenhouse security code prompt detected for ${companyName}. Polling OTP relay / Gmail...`);
 
     // 2. Fetch the code from Gmail
     const code = await this.pollGmailForCode(companyName, startTime);
@@ -154,14 +157,57 @@ export class GreenhouseVerificationService {
     );
   }
 
+  private async fetchCodeFromRelay(companyName: string, startTime: number): Promise<string | null> {
+    const relayUrl = (process.env.CAREEROS_RELAY_URL ?? CAREEROS_RELAY_URL).replace(/\/+$/, '');
+    const token = process.env.CAREEROS_ACCOUNT_TOKEN ?? CAREEROS_ACCOUNT_TOKEN;
+    if (!relayUrl || !token) return null;
+
+    const url = `${relayUrl}/api/cloud/otp/latest?company=${encodeURIComponent(companyName)}&since=${startTime}`;
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { found?: boolean; code?: string };
+    if (data?.found && typeof data.code === 'string' && /^[A-Za-z0-9]{6,10}$/.test(data.code.trim())) {
+      return data.code.trim();
+    }
+    return null;
+  }
+
   private async pollGmailForCode(companyName: string, startTime: number): Promise<string | null> {
+    const hasRelay = Boolean(
+      (process.env.CAREEROS_RELAY_URL ?? CAREEROS_RELAY_URL) &&
+      (process.env.CAREEROS_ACCOUNT_TOKEN ?? CAREEROS_ACCOUNT_TOKEN),
+    );
+    const hasImap = Boolean(
+      (process.env.GMAIL_USER ?? GMAIL_USER) &&
+      (process.env.GMAIL_APP_PASSWORD ?? GMAIL_APP_PASSWORD),
+    );
+
+    if (!hasRelay && !hasImap) {
+      this.logger.warn('No OTP relay or IMAP credentials configured — skipping verification code fetch');
+      return null;
+    }
+
     const deadline = Date.now() + CODE_POLL_TIMEOUT_SEC * 1000;
     while (Date.now() < deadline) {
-      const code = await this.fetchCodeFromGmail(companyName, startTime).catch((err) => {
-        this.logger.debug(`IMAP poll error: ${err.message ?? err}`);
-        return null;
-      });
-      if (code) return code;
+      if (hasRelay) {
+        const relayCode = await this.fetchCodeFromRelay(companyName, startTime).catch((err) => {
+          this.logger.debug(`Cloud OTP relay poll error: ${err?.message ?? err}`);
+          return null;
+        });
+        if (relayCode) return relayCode;
+      }
+
+      if (hasImap) {
+        const imapCode = await this.fetchCodeFromGmail(companyName, startTime).catch((err) => {
+          this.logger.debug(`IMAP poll error: ${err.message ?? err}`);
+          return null;
+        });
+        if (imapCode) return imapCode;
+      }
+
       await new Promise<void>((r) => setTimeout(r, CODE_POLL_INTERVAL_MS));
     }
     this.logger.warn(`Timed out waiting for Greenhouse code for ${companyName}`);
@@ -173,7 +219,7 @@ export class GreenhouseVerificationService {
       host: 'imap.gmail.com',
       port: 993,
       secure: true,
-      auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD },
+      auth: { user: process.env.GMAIL_USER ?? GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD ?? GMAIL_APP_PASSWORD },
       logger: false,
     });
     client.on('error', (err) => {

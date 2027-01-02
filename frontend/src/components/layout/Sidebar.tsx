@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { NavLink, Link } from 'react-router-dom';
 import {
   BarChart2,
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useTheme } from '../../lib/theme';
+import { checkLocalRunner, getLocalRunnerStatus, subscribeLocalRunner, type LocalRunnerState } from '../../api/client';
 import {
   useAutopilotStatus,
   useLedgerEntries,
@@ -94,6 +95,8 @@ export function Sidebar() {
   const { open, toggle } = useSidebar();
   const { theme } = useTheme();
   const isDark = theme === 'dark';
+  const [runnerState, setRunnerState] = useState<LocalRunnerState>(() => getLocalRunnerStatus());
+  useEffect(() => subscribeLocalRunner(setRunnerState), []);
 
   const interviewCount = entries.filter(
     (e) => e.currentLifecycleStage === ApplicationLifecycleStage.InterviewScheduled,
@@ -308,6 +311,37 @@ export function Sidebar() {
             </div>
             <ChevronRight size={13} className={isDark ? 'text-slate-500' : 'text-slate-400'} />
           </Link>
+          {runnerState !== 'local-dev' && (
+            <button
+              type="button"
+              onClick={() => { void checkLocalRunner(); }}
+              title={
+                runnerState === 'connected'
+                  ? 'Connected to your local PC runner at http://127.0.0.1:3847'
+                  : 'Read-only cloud preview. Start your local PC runner on port 3847 and click to reconnect.'
+              }
+              className={cn(
+                'mt-2 w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[10px] font-medium border transition-colors cursor-pointer',
+                runnerState === 'connected'
+                  ? isDark
+                    ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'
+                    : 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                  : isDark
+                    ? 'bg-white/[0.03] border-white/[0.08] text-slate-400 hover:text-slate-200'
+                    : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-slate-700',
+              )}
+            >
+              <span
+                className={cn(
+                  'w-1.5 h-1.5 rounded-full flex-shrink-0',
+                  runnerState === 'connected' ? 'bg-emerald-400' : isDark ? 'bg-slate-500' : 'bg-slate-400',
+                )}
+              />
+              <span className="truncate">
+                {runnerState === 'connected' ? 'Local PC Runner · Connected' : 'Cloud Preview · Read-Only'}
+              </span>
+            </button>
+          )}
         </div>
         </div>
       </aside>

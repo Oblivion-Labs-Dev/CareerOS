@@ -103,6 +103,7 @@ export class LedgerService {
     this.logger.log(
       `Entry created [${entry.applicationOrigin}]: ${entry.applicationTrackerEntryId} — ${entry.companyName} / ${entry.jobTitle}`,
     );
+    this.emitCloudMetric(entry.companyName, entry.currentLifecycleStage, entry.sourcePlatform);
     return entry;
   }
 
@@ -143,6 +144,7 @@ export class LedgerService {
     this.logger.log(
       `Entry ${applicationTrackerEntryId} stage: ${previousStage} → ${input.newLifecycleStage}`,
     );
+    this.emitCloudMetric(updated.companyName, updated.currentLifecycleStage, updated.sourcePlatform);
     return updated;
   }
 
@@ -167,6 +169,27 @@ export class LedgerService {
     const existed = this.ledgerRepository.deleteEntry(applicationTrackerEntryId);
     if (!existed) throw new NotFoundException(`LedgerEntry ${applicationTrackerEntryId} not found`);
     this.logger.log(`Entry deleted: ${applicationTrackerEntryId}`);
+  }
+
+
+  private emitCloudMetric(companyName: string, stage: string, sourcePlatform?: string | null): void {
+    const relayUrl = (process.env.CAREEROS_RELAY_URL ?? '').replace(/\/+$/, '');
+    const token = process.env.CAREEROS_ACCOUNT_TOKEN ?? '';
+    if (!relayUrl || !token) return;
+    void fetch(`${relayUrl}/api/cloud/metrics/application`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        company: companyName,
+        stage,
+        source: sourcePlatform ?? null,
+        timestamp: new Date().toISOString(),
+      }),
+      signal: AbortSignal.timeout(5000),
+    }).catch(() => {});
   }
 
   clearAll(): void {

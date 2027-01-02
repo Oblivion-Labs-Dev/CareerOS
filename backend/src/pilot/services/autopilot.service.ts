@@ -105,6 +105,13 @@ export class AutopilotService implements OnModuleInit, OnModuleDestroy {
 
   onModuleInit(): void {
     this.campaign = this.loadOrInitCampaign();
+    if (process.env.CAREEROS_DISABLE_AUTO_CAMPAIGN === '1') {
+      this.campaign.enabled = false;
+      this.campaignPhase = 'DISABLED';
+      this.saveCampaign();
+      this.logger.log('Auto campaign disabled via CAREEROS_DISABLE_AUTO_CAMPAIGN=1');
+      return;
+    }
     this.rolloverDayIfNeeded();
     this.syncIdlePhase();
 
