@@ -16,6 +16,6 @@ data/profile-snapshot.json
 .DS_Store
 .claude/
 frontend/.vite/
-.DS_Store
-frontend/.vite/
-.claude/
+backend/data/
+__pycache__/
+*.py[cod]
